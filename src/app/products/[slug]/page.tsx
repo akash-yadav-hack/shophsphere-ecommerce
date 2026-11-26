@@ -4,11 +4,11 @@ import { Suspense } from "react";
 import { headers } from "next/headers";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatPrice } from "@/lib/format";
 import { getProductBySlug } from "@/lib/catalog";
+import { ProductPurchase } from "@/components/products/product-purchase";
 import { ReviewForm } from "@/components/products/review-form";
 import { auth } from "@/lib/auth";
 
@@ -60,24 +60,17 @@ async function ProductDetail({ params }: Props) {
         </div>
         <p className="mt-4 text-muted-foreground">{product.description}</p>
 
-        {product.variants.length ? (
-          <div className="mt-6">
-            <h2 className="mb-2 text-sm font-medium">Variants</h2>
-            <div className="flex flex-wrap gap-2">
-              {product.variants.map((v) => (
-                <span key={v.id} className="rounded-md border px-3 py-1 text-sm">
-                  {v.name}: {v.value}
-                </span>
-              ))}
-            </div>
-          </div>
-        ) : null}
-
-        <div className="mt-6 flex gap-3">
-          <Button disabled>Add to Cart (Step 17)</Button>
-          <Button variant="outline" disabled>Wishlist (Step 18)</Button>
-        </div>
-        <p className="mt-2 text-xs text-muted-foreground">Cart/Wishlist actions will be wired in next steps.</p>
+        <ProductPurchase
+          product={{
+            id: product.id,
+            slug: product.slug,
+            name: product.name,
+            price: product.price,
+            stock: product.stock,
+            imageUrl: product.images[0]?.url ?? null,
+            variants: product.variants,
+          }}
+        />
 
         <Card className="mt-8">
           <CardHeader><CardTitle>Reviews</CardTitle></CardHeader>

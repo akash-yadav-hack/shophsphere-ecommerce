@@ -7,6 +7,7 @@ import { Suspense } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useCart } from "@/components/cart/cart-store";
 import { authClient } from "@/lib/auth-client";
 
 const navItems = [
@@ -59,6 +60,7 @@ function MobileNavLinks() {
 export function SiteHeader() {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
+  const { itemCount, isReady } = useCart();
 
   async function handleSignOut() {
     await authClient.signOut();
@@ -96,8 +98,15 @@ export function SiteHeader() {
           <Button variant="ghost" size="icon" asChild aria-label="Wishlist">
             <Link href="/wishlist"><Heart className="h-5 w-5" /></Link>
           </Button>
-          <Button variant="ghost" size="icon" asChild aria-label="Cart">
-            <Link href="/cart"><ShoppingCart className="h-5 w-5" /></Link>
+          <Button variant="ghost" size="icon" asChild aria-label="Cart" className="relative">
+            <Link href="/cart">
+              <ShoppingCart className="h-5 w-5" />
+              {isReady && itemCount > 0 ? (
+                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-medium text-primary-foreground">
+                  {itemCount > 99 ? "99+" : itemCount}
+                </span>
+              ) : null}
+            </Link>
           </Button>
 
           {isPending ? (
