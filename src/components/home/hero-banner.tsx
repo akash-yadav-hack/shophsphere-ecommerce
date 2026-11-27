@@ -3,171 +3,233 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { heroBannerSlides } from "./hero-banners";
 
-type Slide = {
-  eyebrow: string;
-  title: string;
-  description: string;
-  image: string;
-  alt: string;
-  primaryCta: { label: string; href: string };
-  secondaryCta?: { label: string; href: string };
-};
-
-const slides: Slide[] = [
-  {
-    eyebrow: "Recent Sale",
-    title: "Fresh deals on everyday styles",
-    description: "Grab limited-time offers on trending picks across men, women, and accessories.",
-    image: "/images/catalog/men/menswear1.jpeg",
-    alt: "Recent sale banner featuring men's fashion",
-    primaryCta: { label: "Shop Offers", href: "/products?sort=newest" },
-    secondaryCta: { label: "View All Products", href: "/products" },
-  },
-  {
-    eyebrow: "Top Selling",
-    title: "Our most-loved products",
-    description: "Discover the styles customers are adding to their carts right now.",
-    image: "/images/catalog/women/womenwear1.avif",
-    alt: "Top selling women's fashion",
-    primaryCta: { label: "Shop Best Sellers", href: "/products" },
-    secondaryCta: { label: "Explore Categories", href: "/categories" },
-  },
-  {
-    eyebrow: "Trending Now",
-    title: "Looks everyone is talking about",
-    description: "Stay ahead with trending outfits and must-have essentials.",
-    image: "/images/catalog/footwear/men-women-foot1.avif",
-    alt: "Trending footwear collection",
-    primaryCta: { label: "Explore Trending", href: "/products?sort=newest" },
-    secondaryCta: { label: "Shop Footwear", href: "/categories/footwear" },
-  },
-  {
-    eyebrow: "New Arrivals",
-    title: "New season, new favorites",
-    description: "Refresh your wardrobe with the latest arrivals curated for you.",
-    image: "/images/catalog/women/womenwear2.avif",
-    alt: "New arrivals women's collection",
-    primaryCta: { label: "Shop New Arrivals", href: "/products?sort=newest" },
-    secondaryCta: { label: "Browse Categories", href: "/categories" },
-  },
-  {
-    eyebrow: "Men's Collection",
-    title: "Sharp styles for every day",
-    description: "From casual layers to standout essentials, find your next go-to look.",
-    image: "/images/catalog/men/menswear2.avif",
-    alt: "Men's collection banner",
-    primaryCta: { label: "Shop Men", href: "/categories/men" },
-    secondaryCta: { label: "All Products", href: "/products" },
-  },
-  {
-    eyebrow: "Women's Collection",
-    title: "Effortless style, your way",
-    description: "Discover elegant, comfortable, and modern picks for every occasion.",
-    image: "/images/catalog/women/womenwear3.webp",
-    alt: "Women's collection banner",
-    primaryCta: { label: "Shop Women", href: "/categories/women" },
-    secondaryCta: { label: "View Offers", href: "/products" },
-  },
-  {
-    eyebrow: "Kids & Comfort",
-    title: "Playful styles for little ones",
-    description: "Comfortable, durable, and fun outfits made for everyday adventures.",
-    image: "/images/catalog/kids/childwear1.avif",
-    alt: "Kids collection banner",
-    primaryCta: { label: "Shop Kids", href: "/categories/kids" },
-    secondaryCta: { label: "Browse All", href: "/products" },
-  },
-  {
-    eyebrow: "Accessories Spotlight",
-    title: "Complete the look",
-    description: "Top off your outfit with accessories that make a statement.",
-    image: "/images/catalog/accessories/mens-women-acc-1.avif",
-    alt: "Accessories collection banner",
-    primaryCta: { label: "Shop Accessories", href: "/categories/accessories" },
-    secondaryCta: { label: "Top Picks", href: "/products" },
-  },
-];
+const AUTOPLAY_MS = 4500;
 
 export function HeroBanner() {
-  const [current, setCurrent] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [isReducedMotion, setIsReducedMotion] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+  const touchDeltaX = useRef(0);
 
   useEffect(() => {
-    if (paused) return;
-    const id = window.setInterval(() => {
-      setCurrent((prev) => (prev + 1) % slides.length);
-    }, 4500);
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setIsReducedMotion(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  const goTo = useCallback((index: number) => {
+    const total = heroBannerSlides.length;
+    setActiveIndex((index + total) % total);
+  }, []);
+
+  const next = useCallback(() => {
+    setActiveIndex((i) => (i + 1) % heroBannerSlides.length);
+  }, []);
+
+  const prev = useCallback(() => {
+    setActiveIndex((i) => (i - 1 + heroBannerSlides.length) % heroBannerSlides.length);
+  }, []);
+
+  useEffect(() => {
+    if (isPaused) return;
+    const id = window.setInterval(next, AUTOPLAY_MS);
     return () => window.clearInterval(id);
-  }, [paused]);
+  }, [isPaused, next]);
 
-  const goTo = (index: number) => setCurrent(index);
-  const prev = () => setCurrent((c) => (c - 1 + slides.length) % slides.length);
-  const next = () => setCurrent((c) => (c + 1) % slides.length);
+  const onTouchStart = (e: React.TouchEvent<HTMLElement>) => {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+    touchDeltaX.current = 0;
+  };
 
-  const slide = slides[current];
+  const onTouchMove = (e: React.TouchEvent<HTMLElement>) => {
+    if (touchStartX.current == null) return;
+    touchDeltaX.current = (e.touches[0]?.clientX ?? touchStartX.current) - touchStartX.current;
+  };
+
+  const onTouchEnd = () => {
+    if (Math.abs(touchDeltaX.current) > 45) {
+      if (touchDeltaX.current < 0) next();
+      else prev();
+    }
+    touchStartX.current = null;
+    touchDeltaX.current = 0;
+  };
 
   return (
-    <section
-      className="border-b bg-muted/20"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      aria-label="Promotional banner carousel"
-    >
-      <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-16">
-        <div className="order-2 lg:order-1">
-          <p className="text-sm font-medium uppercase tracking-wide text-primary">{slide.eyebrow}</p>
-          <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">{slide.title}</h1>
-          <p className="mt-4 max-w-xl text-base text-muted-foreground sm:text-lg">{slide.description}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg">
-              <Link href={slide.primaryCta.href}>{slide.primaryCta.label}</Link>
-            </Button>
-            {slide.secondaryCta ? (
-              <Button asChild variant="outline" size="lg">
-                <Link href={slide.secondaryCta.href}>{slide.secondaryCta.label}</Link>
-              </Button>
-            ) : null}
+    <section className="bg-background" aria-roledescription="carousel" aria-label="ShopSphere promotional campaigns">
+      <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
+        <div
+          className="group relative overflow-hidden rounded-[2px] border border-[#DED7CB] bg-[#29251F]"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onFocusCapture={() => setIsPaused(true)}
+          onBlurCapture={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setIsPaused(false);
+          }}
+        >
+          <div
+            className="overflow-hidden"
+            onTouchStart={onTouchStart}
+            onTouchMove={onTouchMove}
+            onTouchEnd={onTouchEnd}
+          >
+            <div
+              className={cn(
+                "flex",
+                !isReducedMotion && "transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]",
+              )}
+              style={{ transform: `translateX(-${activeIndex * 100}%)` }}
+              aria-live="off"
+            >
+              {heroBannerSlides.map((slide, index) => {
+                const active = index === activeIndex;
+                return (
+                  <article
+                    key={slide.id}
+                    className="relative min-w-full"
+                    aria-roledescription="slide"
+                    aria-label={`${index + 1} of ${heroBannerSlides.length}: ${slide.eyebrow}`}
+                    aria-hidden={!active}
+                  >
+                    <div className="relative min-h-[440px] sm:min-h-[460px] lg:min-h-[480px]">
+                      <Image
+                        src={slide.image}
+                        alt={slide.imageAlt}
+                        fill
+                        priority={index === 0}
+                        loading={index === 0 ? "eager" : "lazy"}
+                        sizes="(max-width: 1280px) 100vw, 1280px"
+                        className="object-cover"
+                        style={{ objectPosition: slide.objectPosition }}
+                      />
+
+                      <div className={cn("absolute inset-0", slide.overlayClassName)} />
+                      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(41,37,31,0.06)_0%,rgba(41,37,31,0.00)_30%,rgba(41,37,31,0.10)_100%)]" />
+
+                      <div className="relative z-10 flex min-h-[440px] items-end sm:min-h-[460px] sm:items-center lg:min-h-[480px]">
+                        <div className="flex w-full max-w-3xl flex-col items-start justify-center gap-5 px-6 pb-24 pt-12 sm:px-10 sm:pb-24 sm:pt-14 lg:px-16 lg:pb-20">
+                          <p
+                            className={cn(
+                              "text-[11px] font-semibold tracking-[0.28em] sm:text-xs",
+                              slide.accentClassName,
+                            )}
+                          >
+                            {slide.eyebrow}
+                          </p>
+                          <h2 className="max-w-[11ch] font-heading text-4xl font-semibold leading-[0.95] tracking-tight text-[#F5F1E9] sm:max-w-[12ch] sm:text-5xl lg:text-[4.5rem]">
+                            {slide.title}
+                          </h2>
+                          <p className="m-0 max-w-[460px] text-sm leading-[1.6] text-[#F5F1E9]/88 sm:text-base lg:text-lg">
+                            {slide.description}
+                          </p>
+                          <div className="relative mt-1 flex flex-wrap items-center gap-[14px]">
+                            <Button
+                              asChild
+                              size="lg"
+                              className="h-12 min-w-[160px] rounded-none bg-[#F5F1E9] px-8 text-[13px] font-medium tracking-wide text-[#29251F] transition-colors duration-300 hover:bg-white"
+                            >
+                              <Link href={slide.primaryCta.href} tabIndex={active ? 0 : -1}>
+                                Shop Now
+                              </Link>
+                            </Button>
+                            <Button
+                              asChild
+                              size="lg"
+                              variant="outline"
+                              className="h-12 min-w-[160px] rounded-none border-[#F5F1E9]/60 bg-transparent px-8 text-[13px] font-medium tracking-wide text-[#F5F1E9] transition-colors duration-300 hover:bg-[#F5F1E9]/10 hover:text-[#F5F1E9]"
+                            >
+                              <Link href={slide.secondaryCta.href} tabIndex={active ? 0 : -1}>
+                                Explore More
+                              </Link>
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="mt-8 flex items-center gap-3">
-            <Button variant="outline" size="icon" onClick={prev} aria-label="Previous slide">
+          <div className="pointer-events-none absolute inset-x-0 top-1/2 z-20 hidden -translate-y-1/2 items-center justify-between px-4 sm:flex lg:px-5">
+            <Button
+              type="button"
+              variant="secondary"
+              size="icon"
+              onClick={prev}
+              aria-label="Previous promotional banner"
+              className="pointer-events-auto h-11 w-11 rounded-none border border-[#F5F1E9]/30 bg-[#29251F]/20 text-[#F5F1E9] backdrop-blur-sm hover:bg-[#29251F]/40 hover:text-[#F5F1E9]"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="icon"
+              onClick={next}
+              aria-label="Next promotional banner"
+              className="pointer-events-auto h-11 w-11 rounded-none border border-[#F5F1E9]/30 bg-[#29251F]/20 text-[#F5F1E9] backdrop-blur-sm hover:bg-[#29251F]/40 hover:text-[#F5F1E9]"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </Button>
+          </div>
+
+
+
+          <div className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-between gap-4 px-5 pb-5 sm:px-8 sm:pb-6">
+            <div className="flex items-center gap-2" role="tablist" aria-label="Promotional banner slides">
+              {heroBannerSlides.map((slide, index) => {
+                const active = index === activeIndex;
+                return (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    aria-label={`Go to ${slide.eyebrow} banner`}
+                    onClick={() => goTo(index)}
+                    className={cn(
+                      "h-2 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C3A77D]",
+                      active ? "w-8 bg-[#F5F1E9]" : "w-2 bg-[#F5F1E9]/45 hover:bg-[#F5F1E9]/70",
+                    )}
+                  />
+                );
+              })}
+            </div>
+
+            <div className="hidden items-center gap-3 sm:flex">
+              <span className="text-xs font-medium tracking-[0.2em] text-[#F5F1E9]/70">
+                {String(activeIndex + 1).padStart(2, "0")} / {String(heroBannerSlides.length).padStart(2, "0")}
+              </span>
+              <div className="flex gap-2 sm:hidden">
+                <Button type="button" variant="secondary" size="icon" onClick={prev} aria-label="Previous slide" className="h-9 w-9 rounded-full bg-white/15 text-white hover:bg-white/25">
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <Button type="button" variant="secondary" size="icon" onClick={next} aria-label="Next slide" className="h-9 w-9 rounded-full bg-white/15 text-white hover:bg-white/25">
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          <div className="absolute right-4 top-4 z-20 flex gap-2 sm:hidden">
+            <Button type="button" variant="secondary" size="icon" onClick={prev} aria-label="Previous promotional banner" className="h-9 w-9 rounded-none border border-[#F5F1E9]/30 bg-[#29251F]/20 text-[#F5F1E9] backdrop-blur-sm hover:bg-[#29251F]/40 hover:text-[#F5F1E9]">
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <div className="flex items-center gap-2">
-              {slides.map((s, i) => (
-                <button
-                  key={s.title}
-                  type="button"
-                  onClick={() => goTo(i)}
-                  aria-label={`Go to slide ${i + 1}: ${s.eyebrow}`}
-                  className={`h-2.5 rounded-full transition-all ${
-                    i === current ? "w-8 bg-primary" : "w-2.5 bg-muted-foreground/30 hover:bg-muted-foreground/50"
-                  }`}
-                />
-              ))}
-            </div>
-            <Button variant="outline" size="icon" onClick={next} aria-label="Next slide">
+            <Button type="button" variant="secondary" size="icon" onClick={next} aria-label="Next promotional banner" className="h-9 w-9 rounded-none border border-[#F5F1E9]/30 bg-[#29251F]/20 text-[#F5F1E9] backdrop-blur-sm hover:bg-[#29251F]/40 hover:text-[#F5F1E9]">
               <ChevronRight className="h-4 w-4" />
             </Button>
-            <span className="ml-2 text-xs text-muted-foreground">
-              {current + 1} / {slides.length}
-            </span>
           </div>
-        </div>
-
-        <div className="order-1 relative aspect-[4/3] overflow-hidden rounded-2xl border bg-muted lg:order-2">
-          <Image
-            src={slide.image}
-            alt={slide.alt}
-            fill
-            priority={current === 0}
-            className="object-contain p-4 transition-opacity duration-300"
-            sizes="(max-width: 1024px) 100vw, 50vw"
-          />
         </div>
       </div>
     </section>

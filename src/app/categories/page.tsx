@@ -52,10 +52,11 @@ function CategoriesSkeleton() {
 
 export default function CategoriesPage() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">Categories</h1>
-        <p className="mt-2 text-muted-foreground">Browse products by category.</p>
+    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <div className="mb-10 max-w-2xl">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C3A77D]">Browse</p>
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-[#29251F] sm:text-5xl">Shop by Category</h1>
+        <p className="mt-4 text-sm leading-relaxed text-[#625F59] sm:text-base">Explore thoughtfully curated collections designed for every style, space, and moment.</p>
       </div>
       <Suspense fallback={<CategoriesSkeleton />}>
         <CategoriesGrid />

@@ -1,40 +1,59 @@
 import Link from "next/link";
 
+import { BrandMark } from "@/components/layout/brand";
+
+const cols = [
+  {
+    title: "Shop",
+    links: [
+      { href: "/products", label: "All Products" },
+      { href: "/categories", label: "Categories" },
+      { href: "/cart", label: "Cart" },
+    ],
+  },
+  {
+    title: "Account",
+    links: [
+      { href: "/wishlist", label: "Wishlist" },
+      { href: "/cart", label: "Cart" },
+      { href: "/checkout", label: "Checkout" },
+    ],
+  },
+  {
+    title: "Support",
+    links: [
+      { href: "/products", label: "Browse Products" },
+      { href: "mailto:support@shopsphere.dev", label: "support@shopsphere.dev" },
+    ],
+  },
+];
+
 export function SiteFooter() {
   return (
-    <footer className="border-t bg-muted/30">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-4 lg:px-8">
+    <footer className="border-t border-[#DED7CB] bg-[#F5F1E9]">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.3fr_1fr_1fr_1fr] lg:px-8">
         <div>
-          <h3 className="text-lg font-semibold">ShopSphere</h3>
-          <p className="mt-2 text-sm text-muted-foreground">
-            A full-stack e-commerce MVP built with Next.js, Drizzle, PostgreSQL, and Better Auth.
+          <BrandMark className="text-[1.5rem]" />
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#625F59]">
+            A premium contemporary fashion destination for considered clothing, footwear, and accessories.
           </p>
         </div>
-        <div>
-          <h4 className="text-sm font-semibold">Shop</h4>
-          <ul className="mt-2 space-y-2 text-sm text-muted-foreground">
-            <li><Link href="/products" className="hover:text-foreground">All Products</Link></li>
-            <li><Link href="/categories" className="hover:text-foreground">Categories</Link></li>
-            <li><Link href="/cart" className="hover:text-foreground">Cart</Link></li>
-          </ul>
-        </div>
-        <div>
-          <h4 className="text-sm font-semibold">Account</h4>
-          <ul className="mt-2 space-y-2 text-sm text-muted-foreground">
-            <li><Link href="/account" className="hover:text-foreground">My Account</Link></li>
-            <li><Link href="/my-orders" className="hover:text-foreground">My Orders</Link></li>
-            <li><Link href="/wishlist" className="hover:text-foreground">Wishlist</Link></li>
-          </ul>
-        </div>
-        <div>
-          <h4 className="text-sm font-semibold">Support</h4>
-          <ul className="mt-2 space-y-2 text-sm text-muted-foreground">
-            <li><Link href="/returns" className="hover:text-foreground">Returns</Link></li>
-            <li><span className="text-muted-foreground">support@shopsphere.dev</span></li>
-          </ul>
-        </div>
+        {cols.map((col) => (
+          <div key={col.title}>
+            <h4 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#29251F]">{col.title}</h4>
+            <ul className="mt-4 space-y-3 text-sm text-[#625F59]">
+              {col.links.map((l) => (
+                <li key={l.href + l.label}>
+                  <Link href={l.href} className="transition-colors hover:text-[#29251F]">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
-      <div className="border-t py-4 text-center text-xs text-muted-foreground">
+      <div className="border-t border-[#DED7CB] py-5 text-center text-xs tracking-wide text-[#625F59]">
         © 2026 ShopSphere. All rights reserved.
       </div>
     </footer>

@@ -49,10 +49,11 @@ async function Filters({ searchParams }: Props) {
 
 export default function ProductsPage({ searchParams }: Props) {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">Products</h1>
-        <p className="mt-2 text-muted-foreground">Browse all products, search, sort, and filter.</p>
+    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <div className="mb-10 max-w-2xl">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C3A77D]">Collection</p>
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-[#29251F] sm:text-5xl">All Products</h1>
+        <p className="mt-4 text-sm leading-relaxed text-[#625F59] sm:text-base">Browse our curated selection, refine by category, and find pieces that fit your everyday style.</p>
       </div>
 
       <div className="mb-8">

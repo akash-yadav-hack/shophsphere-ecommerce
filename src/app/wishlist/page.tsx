@@ -75,10 +75,11 @@ function WishlistSkeleton() {
 
 export default function WishlistPage() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">Wishlist</h1>
-        <p className="mt-2 text-muted-foreground">Products you saved for later.</p>
+    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <div className="mb-10">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C3A77D]">Saved</p>
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-[#29251F] sm:text-5xl">Wishlist</h1>
+        <p className="mt-4 text-sm text-[#625F59] sm:text-base">Products you saved for later.</p>
       </div>
       <Suspense fallback={<WishlistSkeleton />}>
         <WishlistContent />

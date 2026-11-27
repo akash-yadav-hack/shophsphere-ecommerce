@@ -13,14 +13,15 @@ export default function CartPage() {
   const { items, isReady, updateQuantity, removeItem, subtotal, itemCount } = useCart();
 
   if (!isReady) {
-    return <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">Loading cart...</div>;
+    return <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 text-[#625F59]">Loading cart...</div>;
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">Cart</h1>
-        <p className="mt-2 text-muted-foreground">{itemCount} item(s) in your cart.</p>
+    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <div className="mb-10">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C3A77D]">Your Bag</p>
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-[#29251F] sm:text-5xl">Shopping Cart</h1>
+        <p className="mt-4 text-sm text-[#625F59] sm:text-base">{itemCount} item{itemCount !== 1 ? "s" : ""} in your cart.</p>
       </div>
 
       {!items.length ? (
