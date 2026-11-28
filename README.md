@@ -1,158 +1,221 @@
-# ShopSphere E-commerce (Next.js MVP)
+<div align="center">
 
-ShopSphere is a full-stack e-commerce MVP built with **Next.js App Router**, **TypeScript**, **Tailwind CSS v4 + shadcn/ui**, **Drizzle ORM + PostgreSQL**, and **Better Auth**. It uses real database-backed catalog, auth, cart, wishlist, checkout, orders, returns, and account flows (mock/COD payment only).
+# ShopSphere
 
-## Setup
+**A full-stack, database-backed e-commerce MVP built with the Next.js App Router.**
 
-### 1. Prerequisites
-- Node.js 20+
-- npm
-- Docker (for local PostgreSQL) or an existing PostgreSQL database
+<p>
+  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16.4.6-000000?logo=nextdotjs" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white" />
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-4.x-06B6D4?logo=tailwindcss&logoColor=white" />
+  <img alt="Drizzle ORM" src="https://img.shields.io/badge/Drizzle_ORM-0.45-C5F74F?logo=drizzle" />
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white" />
+  <img alt="Better Auth" src="https://img.shields.io/badge/Better_Auth-1.7-00B3B3" />
+</p>
 
-### 2. Install dependencies
+[Catalog](#features) · [Quick start](#quick-start) · [API docs](#api-reference) · [Troubleshooting](#troubleshooting)
+
+</div>
+
+---
+
+## Overview
+
+ShopSphere is a working e-commerce storefront, not a static UI mockup. Products, categories, users, carts, wishlists, addresses, orders, reviews and return requests are all persisted in PostgreSQL through Drizzle ORM. Authentication and sessions are handled by Better Auth, and the checkout flow is a **mock/COD** flow — no real payment is collected.
+
+## Features
+
+- **Storefront** — category browsing, product listing with filters (category, price, sorting), product detail pages with variants and reviews.
+- **Authentication** — email/password sign-up and sign-in, password reset (via Resend in production; logged to the server console in dev), protected routes.
+- **Cart & wishlist** — guest cart in `localStorage` that syncs into the database on sign-in; authenticated cart and wishlist managed through API routes.
+- **Account** — profile editing and saved addresses (create, list, update, delete, default address).
+- **Checkout** — saved address selection, mock payment methods (`cod_mock`, `mock_card`), delivery options (`standard`, `express`) and demo coupons (`SPHERE10`, `LUXE500`).
+- **Orders** — order history, owner-only order details, order confirmation, tracking timeline with MVP auto-progress, and cancellation/return requests.
+- **Reviews** — authenticated product reviews with optional image upload to ImageKit.
+- **Developer experience** — generated OpenAPI spec and embedded Swagger UI at `/api-docs`, Drizzle Studio for database inspection, strict TypeScript throughout.
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Framework | Next.js 16.4.6 (App Router, Cache Components, Turbopack) |
+| Language | TypeScript 5 |
+| Styling | Tailwind CSS v4, shadcn/ui, Radix UI, lucide-react |
+| Database | PostgreSQL 16 + Drizzle ORM / drizzle-kit |
+| Auth | Better Auth with a Better Auth session cookie |
+| Validation | Zod |
+| Forms & toasts | react-hook-form, Sonner |
+| API docs | next-swagger-doc + swagger-ui-react |
+| Images | Next/Image with ImageKit and Unsplash remote patterns |
+
+## Quick start
+
+### Prerequisites
+
+- **Node.js 20.9+** and npm
+- **Docker** (for local PostgreSQL) or an existing PostgreSQL database
+
+### 1. Clone and install
+
 ```bash
+git clone https://github.com/akash-yadav-hack/shophsphere-ecommerce.git
+cd shophsphere-ecommerce
 npm install
 ```
 
-### 3. Environment variables
-Copy `.env.example` to `.env` and fill values:
+### 2. Configure environment variables
 
 ```bash
-cp .env.example .env
-# PowerShell: Copy-Item .env.example .env
+cp .env.example .env.local
 ```
 
-See **Environment variables** below.
+On Windows PowerShell:
 
-### 4. Start PostgreSQL (Docker)
-This repo does not include `docker-compose.yml`; run a local Postgres container matching `.env.example` defaults:
+```powershell
+Copy-Item .env.example .env.local
+```
+
+Then edit `.env.local`. At minimum, set `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL`. See the [environment variable reference](#environment-variables).
+
+> **Note:** the seed script reads `.env.local` directly, so keep your database URL there.
+
+### 3. Start PostgreSQL
+
+With Docker (matches the defaults below):
 
 ```bash
-docker run --name shophive-postgres -e POSTGRES_USER=USER -e POSTGRES_PASSWORD=PASSWORD -e POSTGRES_DB=DB_NAME -p 5434:5432 -d postgres:16
+docker run --name shophsphere-postgres -e POSTGRES_USER=shophsphere -e POSTGRES_PASSWORD=shophsphere -e POSTGRES_DB=shophsphere -p 5434:5432 -d postgres:16
 ```
 
-Update `DATABASE_URL` if you use different credentials/port.
+Set the matching connection string in `.env.local`:
 
-### 5. Database migrations and seed
+```env
+DATABASE_URL="postgresql://shophsphere:shophsphere@localhost:5434/shophsphere"
+```
+
+### 4. Migrate and seed
+
 ```bash
-npm run db:generate   # generate Drizzle SQL from schema changes
-npm run db:migrate    # apply migrations
-npm run db:seed       # seed demo catalog/users/content
+npm run db:migrate
+npm run db:seed
 ```
 
-Optional:
-```bash
-npm run db:push       # push schema directly (dev only)
-npm run db:studio     # open Drizzle Studio
-```
+`db:migrate` applies the checked-in SQL in `drizzle/`. Run `npm run db:generate` only when you change the schema and need a new migration. The seed loads 5 categories, 18 products, variants, images, reviews and a demo reviewer user.
 
-### 6. Run the app
+### 5. Run the app
+
 ```bash
 npm run dev
 ```
-Open [http://localhost:3000](http://localhost:3000).
 
-## Environment Variables
+| URL | What it is |
+|---|---|
+| <http://localhost:3000> | Storefront |
+| <http://localhost:3000/sign-up> | Create an account to test protected flows |
+| <http://localhost:3000/api-docs> | Swagger UI for the API |
+| <http://localhost:3000/api/openapi> | Raw OpenAPI JSON |
+
+There is no seeded login password — create your own account at `/sign-up`. Orders, addresses and the wishlist require sign-in.
+
+## Environment variables
 
 | Variable | Required | Purpose |
-|---|---:|---|
-| `NEXT_PUBLIC_APP_URL` | Yes | Public app URL (e.g. `http://localhost:3000`) |
+|---|---|---|
+| `NEXT_PUBLIC_APP_URL` | Yes | Public app URL, e.g. `http://localhost:3000` |
 | `DATABASE_URL` | Yes | PostgreSQL connection string |
-| `BETTER_AUTH_SECRET` | Yes | Long random secret for Better Auth |
-| `BETTER_AUTH_URL` | Yes | Auth base URL, usually same as app URL |
-| `RESEND_API_KEY` | No | Sends password reset emails via Resend; if omitted in dev, reset link logs to server console |
-| `EMAIL_FROM` | No | From address for reset emails |
+| `BETTER_AUTH_SECRET` | Yes | Long random secret used to sign sessions |
+| `BETTER_AUTH_URL` | Yes | Auth base URL; usually the same as `NEXT_PUBLIC_APP_URL` |
+| `RESEND_API_KEY` | No | Password-reset emails; when omitted, dev reset links are printed to the server console |
+| `EMAIL_FROM` | No | From address for password-reset emails |
 | `IMAGEKIT_PUBLIC_KEY` | No | Review image uploads |
 | `IMAGEKIT_PRIVATE_KEY` | No | Review image uploads |
 | `IMAGEKIT_URL_ENDPOINT` | No | Review image uploads |
+
+`.env*` files are gitignored (except `.env.example`) — never commit real secrets.
 
 ## Scripts
 
 | Command | Purpose |
 |---|---|
-| `npm run dev` | Start Next.js dev server |
-| `npm run build` | Production build |
-| `npm run start` | Start production server |
+| `npm run dev` | Start the Next.js dev server |
+| `npm run build` | Create a production build |
+| `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
-| `npm run db:generate` | Generate Drizzle migration SQL |
-| `npm run db:migrate` | Apply Drizzle migrations |
-| `npm run db:push` | Push schema to DB (dev) |
+| `npm run db:generate` | Generate Drizzle SQL from schema changes |
+| `npm run db:migrate` | Apply migrations |
+| `npm run db:push` | Push the schema directly (dev only) |
 | `npm run db:studio` | Open Drizzle Studio |
-| `npm run db:seed` | Seed demo data |
+| `npm run db:seed` | Load demo catalog and content |
 
-## App Routes
+## Project structure
 
-| Route | Auth | Purpose |
-|---|---:|---|
-| `/` | Public | Home/catalog landing |
-| `/products`, `/products/[slug]` | Public | Product listing and detail |
-| `/categories`, `/categories/[slug]` | Public | Category browsing |
-| `/cart` | Public UI / auth for server cart | Cart page; guest cart in localStorage, syncs on sign-in |
-| `/wishlist` | Protected | Wishlist |
-| `/checkout` | Protected | Mock checkout (COD/Mock Card), saved address selector, coupon/delivery |
-| `/order-success/[orderId]` | Protected, owner-only | Order confirmation |
-| `/my-orders`, `/orders` | Protected | Order history |
-| `/orders/[orderId]` | Protected, owner-only | Order details |
-| `/orders/[orderId]/tracking` | Protected, owner-only | Order tracking timeline (MVP auto-progress) |
-| `/returns` | Protected | Cancel/return requests |
-| `/account`, `/account/addresses` | Protected | Profile, password reset entry, saved addresses |
-| `/sign-in`, `/sign-up` | Public | Better Auth email/password |
-| `/forgot-password`, `/reset-password` | Public | Better Auth password reset flow |
-| `/api-docs` | Public | Swagger/OpenAPI UI |
+```text
+src/
+├── app/                     # App Router pages and API route handlers
+│   ├── api/                 # Route Handlers: src/app/api/<route>/route.ts
+│   ├── account/             # Profile and saved addresses
+│   ├── products/, categories/
+│   ├── cart/, checkout/, wishlist/
+│   ├── orders/, order-success/, returns/
+│   ├── api-docs/            # Swagger UI page
+│   └── auth pages           # sign-in, sign-up, forgot/reset password
+├── components/              # cart, home, layout, products, ui (shadcn)
+├── db/                      # Drizzle schema and database client
+├── lib/                     # auth, catalog, cart, orders, addresses, OpenAPI spec
+scripts/seed.mjs             # Demo data seeder (reads .env.local)
+drizzle/                     # Generated SQL migrations
+```
 
-## API Map
+## API reference
 
-**Rule:** API Route Handlers live at `src/app/api/<route>/route.ts`. Exported functions map to HTTP methods (`GET`, `POST`, `PATCH`, `DELETE`). Dynamic params use `[id]`/`[slug]`. Better Auth uses catch-all `src/app/api/auth/[...all]/route.ts`.
+The full, always-current contract lives in **Swagger UI at `/api-docs`** and in `src/lib/openapi.ts` (served as JSON at `/api/openapi`). Route Handlers follow one rule: files at `src/app/api/<route>/route.ts` export HTTP methods as functions (`GET`, `POST`, `PATCH`, `DELETE`), and dynamic segments use `[id]`, `[slug]`, `[itemId]`, `[productId]`. Better Auth owns `/api/auth/[...all]`.
 
-| API | File | Methods | Auth/Notes |
-|---|---|---|---|
-| `/api/auth/[...all]` | `src/app/api/auth/[...all]/route.ts` | GET, POST | Better Auth handler |
-| `/api/account/profile` | `src/app/api/account/profile/route.ts` | GET, PATCH | Current user profile read/update |
-| `/api/account/addresses` | `src/app/api/account/addresses/route.ts` | GET, POST | List/create saved addresses |
-| `/api/account/addresses/[id]` | `src/app/api/account/addresses/[id]/route.ts` | PATCH, DELETE | Update/delete own address |
-| `/api/addresses` | `src/app/api/addresses/route.ts` | GET, POST | Same address handlers (checkout/account compatibility) |
-| `/api/addresses/[id]` | `src/app/api/addresses/[id]/route.ts` | PATCH, DELETE | Same address handlers |
-| `/api/cart` | `src/app/api/cart/route.ts` | GET, POST | Current user cart |
-| `/api/cart/sync` | `src/app/api/cart/sync/route.ts` | POST | Sync guest local cart to DB on sign-in |
-| `/api/cart/items/[itemId]` | `src/app/api/cart/items/[itemId]/route.ts` | PATCH, DELETE | Update/remove cart item |
-| `/api/orders` | `src/app/api/orders/route.ts` | GET, POST | List user orders / create mock order |
-| `/api/orders/checkout` | `src/app/api/orders/checkout/route.ts` | POST | Checkout alias; validates cart/coupon/delivery, creates order, clears cart |
-| `/api/orders/[id]` | `src/app/api/orders/[id]/route.ts` | GET | Owner-only order details/confirmation |
-| `/api/orders/[id]/tracking` | `src/app/api/orders/[id]/tracking/route.ts` | GET | Owner-only tracking timeline; MVP auto-progress |
-| `/api/orders/[id]/cancel` | `src/app/api/orders/[id]/cancel/route.ts` | POST, PATCH | Owner-only cancel eligible order |
-| `/api/returns` | `src/app/api/returns/route.ts` | GET, POST | List/create return/cancel requests |
-| `/api/wishlist` | `src/app/api/wishlist/route.ts` | GET, POST | Current user wishlist |
-| `/api/wishlist/[productId]` | `src/app/api/wishlist/[productId]/route.ts` | DELETE | Remove wishlist item |
-| `/api/products/[slug]/reviews` | `src/app/api/products/[slug]/reviews/route.ts` | GET, POST | Product reviews |
-| `/api/openapi` | `src/app/api/openapi/route.ts` | GET | OpenAPI JSON for Swagger UI |
+| Endpoint | Methods | Notes |
+|---|---|---|
+| `/api/auth/[...all]` | GET, POST | Better Auth catch-all |
+| `/api/account/profile` | GET, PATCH | Current user's profile |
+| `/api/account/addresses` | GET, POST | List/create saved addresses |
+| `/api/account/addresses/{id}` | PATCH, DELETE | Update/delete an own address |
+| `/api/addresses`, `/api/addresses/{id}` | GET, POST, PATCH, DELETE | Compatibility aliases |
+| `/api/cart`, `/api/cart/sync`, `/api/cart/items/{itemId}` | GET, POST, PATCH, DELETE | DB cart for signed-in users; sync guest cart |
+| `/api/wishlist`, `/api/wishlist/{productId}` | GET, POST, DELETE | Wishlist |
+| `/api/orders`, `/api/orders/checkout` | GET, POST | Order history and mock checkout |
+| `/api/orders/{id}`, `/api/orders/{id}/tracking`, `/api/orders/{id}/cancel` | GET, POST, PATCH | Owner-only order detail, tracking, cancellation |
+| `/api/returns` | GET, POST | Return/cancel requests |
+| `/api/products/{slug}/reviews` | POST | Authenticated review with optional image |
+| `/api/openapi` | GET | OpenAPI JSON |
 
-## Data Flow
+Protected endpoints require the `better-auth.session_token` cookie. To try them from Swagger UI, **sign in at `/sign-in` in the same browser first**, then use "Try it out" on `/api-docs`.
 
-Typical flow is: **Page/Client Component -> API Route Handler or Server Query -> Drizzle ORM -> PostgreSQL -> UI**.
+> **Address lookup:** there is no `GET /api/addresses/{id}` endpoint. Use `GET /api/account/addresses` and pick the item with the matching `id` from the returned `items` array.
 
-- **Catalog/products:** Server pages/components query DB via `src/lib/catalog.ts`.
-- **Auth:** Client uses `authClient` (`src/lib/auth-client.ts`); server/API uses `auth.api.getSession` (`src/lib/auth.ts`).
-- **Cart:** Guest cart in localStorage (`src/components/cart/cart-store.tsx`); signed-in cart via `/api/cart*`; sync via `/api/cart/sync`.
-- **Checkout:** `checkout-client.tsx` posts to `/api/orders/checkout`; API validates with Zod, computes totals/coupon/delivery, creates order + items + status history, clears cart.
-- **Orders/tracking/returns:** `/api/orders*` and `/api/returns` enforce auth + ownership; tracking API can auto-advance MVP statuses by elapsed time.
-- **Account/addresses:** `/api/account/profile` and `/api/account/addresses*` manage profile and saved addresses; checkout loads saved addresses for selection.
+## Architecture notes
 
-## Common Issues
+- **Reads:** server pages/components query the database through helpers in `src/lib/catalog.ts`, `src/lib/orders.ts`, etc.; client components use the API routes.
+- **Writes:** client components call Route Handlers, which validate input with Zod, check the Better Auth session, enforce resource ownership, and mutate the database via Drizzle.
+- **Cart:** guests use a `localStorage` store (`src/components/cart/cart-store.tsx`); signing in syncs it to `/api/cart/sync`.
+- **Checkout:** `POST /api/orders/checkout` validates the cart, coupon and delivery method, writes the order, items and status history, then clears the cart.
+- **Caching:** Next.js Cache Components and partial prefetching are enabled in `next.config.ts`.
 
-- **DB connection errors:** verify Docker container is running and `DATABASE_URL` points to correct host/port/db/user/password.
-- **Auth/session issues:** set `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, and `NEXT_PUBLIC_APP_URL`; clear cookies if switching envs.
-- **Password reset email not received:** set `RESEND_API_KEY` and `EMAIL_FROM`; in dev without Resend, reset link is logged to server console.
-- **Review image upload fails:** configure ImageKit env vars.
-- **Build/lint issues:** run `npm run lint` and `npm run build`; fix reported file/line.
-- **Prerender/build DB errors:** static build may query data; ensure DB is reachable and seeded for routes that require data.
+## Troubleshooting
 
-## Final Handoff Summary
+- **DB connection errors:** confirm the Docker container is running and `DATABASE_URL` matches its user/password/db/port.
+- **401 from API routes:** set all four required env vars and sign in again; clear stale cookies when switching environments.
+- **Password reset email missing:** without `RESEND_API_KEY`, check the dev server console for the reset link.
+- **Review image upload fails:** configure the three ImageKit variables.
+- **Lint/build errors:** run `npm run lint` and `npm run build`; fix the reported files and lines.
+- **Build-time DB errors:** some routes query the database during prerendering, so keep PostgreSQL reachable and seeded when building.
 
-- **Checkout (Step 19):** `src/app/checkout/page.tsx`, `src/app/checkout/checkout-client.tsx`, `POST /api/orders/checkout` (+ `POST /api/orders`), `GET /api/account/addresses`.
-- **Order success/details (Step 20):** `src/app/order-success/[orderId]/page.tsx`, `GET /api/orders/[id]`.
-- **My Orders (Step 21):** `src/app/my-orders/page.tsx` (reuses `/orders`), `GET /api/orders`.
-- **Tracking (Step 22):** `src/app/orders/[orderId]/tracking/page.tsx`, `GET /api/orders/[id]/tracking`.
-- **Returns/Cancellation (Step 23):** `src/app/returns/page.tsx`, `GET/POST /api/returns`, `POST/PATCH /api/orders/[id]/cancel`.
-- **Account (Step 24):** `src/app/account/page.tsx`, `src/app/account/addresses/page.tsx`, `GET/PATCH /api/account/profile`, `GET/POST/PATCH/DELETE /api/account/addresses*`. Password changes go through Better Auth reset flow (`/forgot-password`, `/reset-password`).
+## Limitations
 
-**API location rule:** `src/app/api/<route>/route.ts`, exported HTTP method functions, `[param]` dynamic segments, Better Auth catch-all at `src/app/api/auth/[...all]/route.ts`.
+This is an MVP: payments are mocked (no real charges), tracking statuses can auto-advance based on elapsed time, there is no automated test suite, and review image uploads are optional (ImageKit only). It is not intended for production use as-is.
+
+## Contributing
+
+1. Fork the repository and create a feature branch.
+2. Make your changes and run `npm run lint` plus `npm run build`.
+3. Open a pull request describing the change.
+
+---
+
+Built by [akash-yadav-hack](https://github.com/akash-yadav-hack).
