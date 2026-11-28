@@ -15,11 +15,8 @@ export function WishlistButton({ productId }: { productId: string }) {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!session?.user) {
-      setActive(false);
-      return;
-    }
     let cancelled = false;
+    if (!session?.user) return;
     (async () => {
       try {
         const res = await fetch("/api/wishlist", { cache: "no-store" });
@@ -61,10 +58,12 @@ export function WishlistButton({ productId }: { productId: string }) {
     }
   }
 
+  const isActive = Boolean(session?.user) && active;
+
   return (
-    <Button variant={active ? "default" : "outline"} onClick={toggle} disabled={loading} className={active ? "bg-[#141414] text-white" : "border-[#E5E0D8] text-[#141414] hover:border-[#141414]"}>
-      <Heart className={`mr-2 h-4 w-4 ${active ? "fill-current" : ""}`} />
-      {active ? "Wishlisted" : "Add to Wishlist"}
+    <Button variant={isActive ? "default" : "outline"} onClick={toggle} disabled={loading} className={isActive ? "bg-[#141414] text-white" : "border-[#E5E0D8] text-[#141414] hover:border-[#141414]"}>
+      <Heart className={`mr-2 h-4 w-4 ${isActive ? "fill-current" : ""}`} />
+      {isActive ? "Wishlisted" : "Add to Wishlist"}
     </Button>
   );
 }

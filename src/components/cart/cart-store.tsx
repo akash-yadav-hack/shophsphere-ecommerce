@@ -178,6 +178,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate client cart after mount to avoid SSR mismatch
       if (raw) setItems(normalizeLocalItems(JSON.parse(raw)));
     } catch {
       // ignore corrupted storage
@@ -188,7 +189,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isReady || userIdRef.current) return;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items.map(({ id: _id, ...rest }) => rest)));
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(
+        items.map((item) => {
+          const { id: _dbId, ...rest } = item;
+          void _dbId;
+          return rest;
+        }),
+      ),
+    );
   }, [items, isReady]);
 
   const refreshServerCart = useCallback(async () => {
