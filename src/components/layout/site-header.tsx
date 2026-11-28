@@ -11,10 +11,12 @@ import { authClient } from "@/lib/auth-client";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
+type MenuKey = "men" | "women" | "kids" | "footwear" | "accessories";
+
 type NavItem = {
   label: string;
   href: string;
-  menu?: "men" | "women";
+  menu?: MenuKey;
 };
 
 const navItems: NavItem[] = [
@@ -82,7 +84,7 @@ function isActiveHref(href: string, pathname: string, searchParams: URLSearchPar
   return pathname === path || pathname.startsWith(`${path}/`);
 }
 
-function NavLinksDesktop({ onMenu }: { onMenu: (menu: "men" | "women" | null) => void }) {
+function NavLinksDesktop({ onMenu }: { onMenu: (menu: MenuKey | null) => void }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -110,45 +112,94 @@ function NavLinksDesktop({ onMenu }: { onMenu: (menu: "men" | "women" | null) =>
   );
 }
 
-function MegaMenu({ openMenu, onMenu }: { openMenu: "men" | "women" | null; onMenu: (menu: "men" | "women" | null) => void }) {
+const menuConfig: Record<MenuKey, { title: string; href: string; image: string; featureLabel: string; feature: string; columns: { heading: string; links: { label: string; href: string }[] }[] }> = {
+  men: {
+    title: "MEN",
+    href: "/products?category=men",
+    image: "/images/catalog/men/menswear1.jpeg",
+    featureLabel: "SEASONAL EDIT",
+    feature: "Modern Menswear",
+    columns: [
+      { heading: "MEN / READY-TO-WEAR", links: [{ label: "New Arrivals", href: "/products?category=men" }, { label: "Tailored Outerwear", href: "/products?category=men" }, { label: "Everyday Layers", href: "/products?category=men" }] },
+      { heading: "FOOTWEAR", links: [{ label: "All Men's Footwear", href: "/products?category=footwear" }, { label: "Leather Loafers", href: "/products?category=footwear" }, { label: "Minimalist Sneakers", href: "/products?category=footwear" }] },
+      { heading: "ACCESSORIES", links: [{ label: "All Accessories", href: "/products?category=accessories" }, { label: "Watches & Straps", href: "/products?category=accessories" }, { label: "Leather Goods", href: "/products?category=accessories" }] },
+    ],
+  },
+  women: {
+    title: "WOMEN",
+    href: "/products?category=women",
+    image: "/images/catalog/women/womenwear2.avif",
+    featureLabel: "SEASONAL EDIT",
+    feature: "The Women's Edit",
+    columns: [
+      { heading: "WOMEN / READY-TO-WEAR", links: [{ label: "New Arrivals", href: "/products?category=women" }, { label: "The Women's Collection", href: "/products?category=women" }, { label: "Knitwear & Layers", href: "/products?category=women" }] },
+      { heading: "FOOTWEAR", links: [{ label: "All Women's Footwear", href: "/products?category=footwear" }, { label: "Everyday Walkers", href: "/products?category=footwear" }, { label: "Refined Sneakers", href: "/products?category=footwear" }] },
+      { heading: "ACCESSORIES", links: [{ label: "All Accessories", href: "/products?category=accessories" }, { label: "Crossbody & Totes", href: "/products?category=accessories" }, { label: "Finishing Touches", href: "/products?category=accessories" }] },
+    ],
+  },
+  kids: {
+    title: "KIDS",
+    href: "/products?category=kids",
+    image: "/images/catalog/kids/childwear1.avif",
+    featureLabel: "JUNIOR ATELIER",
+    feature: "The Kids' Edit",
+    columns: [
+      { heading: "KIDS / APPAREL", links: [{ label: "New Arrivals", href: "/products?category=kids" }, { label: "Soft Merino Knits", href: "/products?category=kids" }, { label: "Everyday Essentials", href: "/products?category=kids" }] },
+      { heading: "KIDS / FOOTWEAR", links: [{ label: "All Kids' Footwear", href: "/products?category=footwear" }, { label: "Slip-On Walkers", href: "/products?category=footwear" }, { label: "Court Sneakers", href: "/products?category=footwear" }] },
+      { heading: "AGE GROUPS", links: [{ label: "Little Kids (2–5Y)", href: "/products?category=kids" }, { label: "Junior Edit (6–12Y)", href: "/products?category=kids" }, { label: "Seasonal Sets", href: "/products?category=kids" }] },
+    ],
+  },
+  footwear: {
+    title: "FOOTWEAR",
+    href: "/products?category=footwear",
+    image: "/images/catalog/footwear/men-women-foot2.avif",
+    featureLabel: "CRAFTED WALK",
+    feature: "Signature Footwear",
+    columns: [
+      { heading: "SILHOUETTES", links: [{ label: "All Footwear", href: "/products?category=footwear" }, { label: "Leather Loafers & Slides", href: "/products?category=footwear" }, { label: "Everyday Walkers", href: "/products?category=footwear" }] },
+      { heading: "SNEAKERS", links: [{ label: "Court Sneakers", href: "/products?category=footwear" }, { label: "Heritage Runners", href: "/products?category=footwear" }, { label: "Minimalist Low-Tops", href: "/products?category=footwear" }] },
+      { heading: "BY COLLECTION", links: [{ label: "Men's Footwear", href: "/products?category=men" }, { label: "Women's Footwear", href: "/products?category=women" }, { label: "Kids' Footwear", href: "/products?category=kids" }] },
+    ],
+  },
+  accessories: {
+    title: "ACCESSORIES",
+    href: "/products?category=accessories",
+    image: "/images/catalog/accessories/mens-women-acc-2.avif",
+    featureLabel: "FINISHING TOUCHES",
+    feature: "The Accessory Edit",
+    columns: [
+      { heading: "SMALL LEATHER & BAGS", links: [{ label: "All Accessories", href: "/products?category=accessories" }, { label: "Crossbody & Bags", href: "/products?category=accessories" }, { label: "Wallets & Cardholders", href: "/products?category=accessories" }] },
+      { heading: "FINISHING TOUCHES", links: [{ label: "Beaded & Woven Bracelets", href: "/products?category=accessories" }, { label: "Classic Timepieces", href: "/products?category=accessories" }, { label: "Everyday Sets", href: "/products?category=accessories" }] },
+      { heading: "CURATED EDITS", links: [{ label: "Men's Accessories", href: "/products?category=men" }, { label: "Women's Accessories", href: "/products?category=women" }, { label: "Giftable Pieces", href: "/products?category=accessories" }] },
+    ],
+  },
+};
+
+function MegaMenu({ openMenu, onMenu }: { openMenu: MenuKey | null; onMenu: (menu: MenuKey | null) => void }) {
   if (!openMenu) return null;
-  const title = openMenu === "men" ? "MEN" : "WOMEN";
-  const featureHref = openMenu === "men" ? "/products?category=men" : "/products?category=women";
-  const featureImage = openMenu === "men" ? "/images/catalog/men/menswear1.jpeg" : "/images/catalog/women/womenwear1.avif";
+  const menu = menuConfig[openMenu];
 
   return (
     <div className="absolute left-1/2 top-full z-50 w-[92vw] max-w-[820px] -translate-x-1/2 pt-1" onMouseEnter={() => onMenu(openMenu)} onMouseLeave={() => onMenu(null)}>
       <div className="grid grid-cols-[1fr_1fr_1fr_170px] items-start gap-8 border border-[#E5E0D8] bg-[#F8F6F2] px-8 py-7">
-        <div>
-          <p className="mb-3 text-[10px] uppercase tracking-[0.14em] text-[#A68A64]">{title} / READY-TO-WEAR</p>
-          <div className="space-y-2">
-            <Link href={featureHref} className="block font-serif text-[16px] leading-relaxed text-[#141414] transition-colors hover:text-[#A68A64]">New Arrivals</Link>
-            <Link href="/products" className="block font-serif text-[16px] leading-relaxed text-[#141414] transition-colors hover:text-[#A68A64]">The Collection</Link>
-            <Link href={featureHref} className="block font-serif text-[16px] leading-relaxed text-[#141414] transition-colors hover:text-[#A68A64]">Signature Pieces</Link>
+        {menu.columns.map((column) => (
+          <div key={column.heading}>
+            <p className="mb-3 text-[10px] uppercase tracking-[0.14em] text-[#A68A64]">{column.heading}</p>
+            <div className="space-y-2">
+              {column.links.map((link) => (
+                <Link key={`${column.heading}-${link.label}`} href={link.href} className="block font-serif text-[16px] leading-relaxed text-[#141414] transition-colors hover:text-[#A68A64]">
+                  {link.label}
+                </Link>
+              ))}
+            </div>
           </div>
-        </div>
-        <div>
-          <p className="mb-3 text-[10px] uppercase tracking-[0.14em] text-[#A68A64]">FOOTWEAR</p>
-          <div className="space-y-2">
-            <Link href="/products?category=footwear" className="block font-serif text-[16px] leading-relaxed text-[#141414] transition-colors hover:text-[#A68A64]">All Footwear</Link>
-            <Link href="/products?category=footwear" className="block font-serif text-[16px] leading-relaxed text-[#141414] transition-colors hover:text-[#A68A64]">Everyday Walkers</Link>
-            <Link href="/products?category=footwear" className="block font-serif text-[16px] leading-relaxed text-[#141414] transition-colors hover:text-[#A68A64]">Refined Sneakers</Link>
-          </div>
-        </div>
-        <div>
-          <p className="mb-3 text-[10px] uppercase tracking-[0.14em] text-[#A68A64]">ACCESSORIES</p>
-          <div className="space-y-2">
-            <Link href="/products?category=accessories" className="block font-serif text-[16px] leading-relaxed text-[#141414] transition-colors hover:text-[#A68A64]">All Accessories</Link>
-            <Link href="/products?category=accessories" className="block font-serif text-[16px] leading-relaxed text-[#141414] transition-colors hover:text-[#A68A64]">Finishing Touches</Link>
-            <Link href="/wishlist" className="block font-serif text-[16px] leading-relaxed text-[#141414] transition-colors hover:text-[#A68A64]">Saved Pieces</Link>
-          </div>
-        </div>
-        <Link href={featureHref} className="group block w-[170px]">
+        ))}
+        <Link href={menu.href} className="group block w-[170px]">
           <div className="relative h-[180px] w-[170px] overflow-hidden bg-[#EFECE6]">
-            <Image src={featureImage} alt={`${title} seasonal edit`} fill className="object-cover sepia-[.12] saturate-[.82] brightness-[.96] transition-transform duration-700 group-hover:scale-[1.03]" sizes="170px" />
+            <Image src={menu.image} alt={`${menu.title} seasonal edit`} fill className="object-cover sepia-[.12] saturate-[.82] brightness-[.96] transition-transform duration-700 group-hover:scale-[1.03]" sizes="170px" />
           </div>
-          <p className="mt-2.5 text-[10px] uppercase tracking-[0.14em] text-[#A68A64]">Seasonal Edit</p>
-          <p className="mt-1 font-serif text-[15px] text-[#141414]">{title === "MEN" ? "Modern Menswear" : "The Women’s Edit"}</p>
+          <p className="mt-2.5 text-[10px] uppercase tracking-[0.14em] text-[#A68A64]">{menu.featureLabel}</p>
+          <p className="mt-1 font-serif text-[15px] text-[#141414]">{menu.feature}</p>
         </Link>
       </div>
     </div>
@@ -187,7 +238,7 @@ export function SiteHeader() {
   const { data: session, isPending } = authClient.useSession();
   const { itemCount, isReady } = useCart();
   const [searchOpen, setSearchOpen] = useState(false);
-  const [openMenu, setOpenMenu] = useState<"men" | "women" | null>(null);
+  const [openMenu, setOpenMenu] = useState<MenuKey | null>(null);
   const [wishlistHasItems, setWishlistHasItems] = useState(false);
 
   useEffect(() => {
