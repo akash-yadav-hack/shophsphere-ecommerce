@@ -29,7 +29,7 @@ ShopSphere is a working e-commerce storefront, not a static UI mockup. Products,
 - **Authentication** — email/password sign-up and sign-in, password reset (via Resend in production; logged to the server console in dev), protected routes.
 - **Cart & wishlist** — guest cart in `localStorage` that syncs into the database on sign-in; authenticated cart and wishlist managed through API routes.
 - **Account** — profile editing and saved addresses (create, list, update, delete, default address).
-- **Checkout** — saved address selection, mock payment methods (`cod_mock`, `mock_card`), delivery options (`standard`, `express`) and demo coupons (`SPHERE10`, `LUXE500`).
+- **Checkout** — saved address selection, mock payment methods, delivery options and demo coupons (see the API docs for details).
 - **Orders** — order history, owner-only order details, order confirmation, tracking timeline with MVP auto-progress, and cancellation/return requests.
 - **Reviews** — authenticated product reviews with optional image upload to ImageKit.
 - **Developer experience** — generated OpenAPI spec and embedded Swagger UI at `/api-docs`, Drizzle Studio for database inspection, strict TypeScript throughout.
@@ -75,23 +75,11 @@ On Windows PowerShell:
 Copy-Item .env.example .env.local
 ```
 
-Then edit `.env.local`. At minimum, set `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL`. See the [environment variable reference](#environment-variables).
-
-> **Note:** the seed script reads `.env.local` directly, so keep your database URL there.
+Fill in your own values in `.env.local`, using the placeholders in `.env.example` as a guide. **Never commit `.env.local` or share its contents** — it is gitignored. The database seeder reads `.env.local` directly.
 
 ### 3. Start PostgreSQL
 
-With Docker (matches the defaults below):
-
-```bash
-docker run --name shophsphere-postgres -e POSTGRES_USER=shophsphere -e POSTGRES_PASSWORD=shophsphere -e POSTGRES_DB=shophsphere -p 5434:5432 -d postgres:16
-```
-
-Set the matching connection string in `.env.local`:
-
-```env
-DATABASE_URL="postgresql://shophsphere:shophsphere@localhost:5434/shophsphere"
-```
+Start PostgreSQL with your own credentials — locally, in Docker, or with a hosted database — and point your local configuration at it. This repository ships only a placeholder template; real connection strings and credentials belong in your ignored `.env.local` and must never be committed.
 
 ### 4. Migrate and seed
 
@@ -119,19 +107,7 @@ There is no seeded login password — create your own account at `/sign-up`. Ord
 
 ## Environment variables
 
-| Variable | Required | Purpose |
-|---|---|---|
-| `NEXT_PUBLIC_APP_URL` | Yes | Public app URL, e.g. `http://localhost:3000` |
-| `DATABASE_URL` | Yes | PostgreSQL connection string |
-| `BETTER_AUTH_SECRET` | Yes | Long random secret used to sign sessions |
-| `BETTER_AUTH_URL` | Yes | Auth base URL; usually the same as `NEXT_PUBLIC_APP_URL` |
-| `RESEND_API_KEY` | No | Password-reset emails; when omitted, dev reset links are printed to the server console |
-| `EMAIL_FROM` | No | From address for password-reset emails |
-| `IMAGEKIT_PUBLIC_KEY` | No | Review image uploads |
-| `IMAGEKIT_PRIVATE_KEY` | No | Review image uploads |
-| `IMAGEKIT_URL_ENDPOINT` | No | Review image uploads |
-
-`.env*` files are gitignored (except `.env.example`) — never commit real secrets.
+All configuration is read from environment variables. Copy the committed placeholder template `.env.example` to `.env.local` and fill in the values for your own machine. Your real values stay in `.env.local`, which is gitignored — never commit or publish it.
 
 ## Scripts
 
@@ -162,7 +138,7 @@ src/
 ├── components/              # cart, home, layout, products, ui (shadcn)
 ├── db/                      # Drizzle schema and database client
 ├── lib/                     # auth, catalog, cart, orders, addresses, OpenAPI spec
-scripts/seed.mjs             # Demo data seeder (reads .env.local)
+scripts/seed.mjs             # Demo data seeder
 drizzle/                     # Generated SQL migrations
 ```
 
@@ -199,10 +175,10 @@ Protected endpoints require the `better-auth.session_token` cookie. To try them 
 
 ## Troubleshooting
 
-- **DB connection errors:** confirm the Docker container is running and `DATABASE_URL` matches its user/password/db/port.
-- **401 from API routes:** set all four required env vars and sign in again; clear stale cookies when switching environments.
-- **Password reset email missing:** without `RESEND_API_KEY`, check the dev server console for the reset link.
-- **Review image upload fails:** configure the three ImageKit variables.
+- **DB connection errors:** confirm your database is running and your local configuration matches its host, port and credentials.
+- **401 from API routes:** complete your local configuration and sign in again; clear stale cookies when switching environments.
+- **Password reset email missing:** check the dev server console for the reset link.
+- **Review image upload fails:** configure the optional image-hosting settings in your local configuration.
 - **Lint/build errors:** run `npm run lint` and `npm run build`; fix the reported files and lines.
 - **Build-time DB errors:** some routes query the database during prerendering, so keep PostgreSQL reachable and seeded when building.
 
