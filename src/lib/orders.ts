@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 
 import { db } from "@/db";
-import { orderItems, orderStatusHistory, orders, returns, wishlistItems } from "@/db/schema";
+import { orderItems, orderStatusHistory, orders, products, returns, wishlistItems } from "@/db/schema";
 
 export async function getOrdersForUser(userId: string) {
   const rows = await db
@@ -13,8 +13,15 @@ export async function getOrdersForUser(userId: string) {
   if (!rows.length) return [];
 
   const items = await db
-    .select({ orderId: orderItems.orderId })
+    .select({
+      orderId: orderItems.orderId,
+      productId: orderItems.productId,
+      productName: orderItems.productName,
+      imageUrl: orderItems.imageUrl,
+      slug: products.slug,
+    })
     .from(orderItems)
+    .innerJoin(products, eq(orderItems.productId, products.id))
     .where(
       inArray(
         orderItems.orderId,
@@ -23,9 +30,19 @@ export async function getOrdersForUser(userId: string) {
     );
 
   const counts = new Map<string, number>();
-  for (const item of items) counts.set(item.orderId, (counts.get(item.orderId) ?? 0) + 1);
+  const previews = new Map<string, { imageUrl: string | null; productName: string; slug: string }>();
+  for (const item of items) {
+    counts.set(item.orderId, (counts.get(item.orderId) ?? 0) + 1);
+    if (!previews.has(item.orderId)) {
+      previews.set(item.orderId, { imageUrl: item.imageUrl, productName: item.productName, slug: item.slug });
+    }
+  }
 
-  return rows.map((order) => ({ ...order, itemCount: counts.get(order.id) ?? 0 }));
+  return rows.map((order) => ({
+    ...order,
+    itemCount: counts.get(order.id) ?? 0,
+    preview: previews.get(order.id) ?? null,
+  }));
 }
 
 export async function getOrderDetailForUser(userId: string, orderId: string) {

@@ -12,6 +12,7 @@ export async function getWishlistForUser(userId: string) {
       slug: products.slug,
       price: products.price,
       compareAtPrice: products.compareAtPrice,
+      stock: products.stock,
       imageUrl: productImages.url,
     })
     .from(wishlistItems)
