@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
+import { Suspense } from "react";
 
 import { CartProvider } from "@/components/cart/cart-store";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -39,7 +40,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-[#F8F6F2] text-[#141414]">
         <CartProvider>
-          <SiteHeader />
+          <Suspense fallback={<div className="h-[76px] border-b border-[#E5E0D8] bg-[#F8F6F2]" />}>
+            <SiteHeader />
+          </Suspense>
           <main className="flex-1">{children}</main>
           <SiteFooter />
           <Toaster richColors />

@@ -50,12 +50,12 @@ export function BrandMark({
     <Link
       href="/"
       aria-label="ShopSphere home"
-      className={cn("inline-flex h-9 items-center gap-2", className)}
+      className={cn("flex shrink-0 items-center gap-2.5", className)}
     >
       <span className="relative block h-9 w-[22px] shrink-0 overflow-hidden">
         <Image src={MONOGRAM_SRC} alt="" fill className="object-contain" sizes="22px" priority />
       </span>
-      <span className={cn("font-heading text-xl leading-none tracking-tight", wordmark)}>
+      <span className={cn("font-serif text-[22px] font-normal tracking-tight", wordmark)}>
         Shop<span className="text-[#A68A64]">Sphere</span>
       </span>
     </Link>
