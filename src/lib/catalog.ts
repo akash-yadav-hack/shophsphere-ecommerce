@@ -14,6 +14,7 @@ export type ProductCardData = {
   imageUrl: string | null;
   categorySlug: string;
   categoryName: string;
+  stock: number;
 };
 
 const cardSelection = {
@@ -27,6 +28,7 @@ const cardSelection = {
   imageUrl: productImages.url,
   categorySlug: categories.slug,
   categoryName: categories.name,
+  stock: products.stock,
 };
 
 async function getProducts(whereClause: ReturnType<typeof eq> | ReturnType<typeof and>, limit: number) {
