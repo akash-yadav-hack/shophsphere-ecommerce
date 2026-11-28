@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, DM_Sans } from "next/font/google";
+import { Cormorant_Garamond, Inter } from "next/font/google";
 
 import { CartProvider } from "@/components/cart/cart-store";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -8,7 +8,7 @@ import { Toaster } from "@/components/ui/sonner";
 
 import "./globals.css";
 
-const dmSans = DM_Sans({
+const inter = Inter({
   variable: "--font-dm-sans",
   subsets: ["latin"],
   display: "swap",
@@ -25,7 +25,9 @@ export const metadata: Metadata = {
   title: "ShopSphere",
   description: "ShopSphere — a premium e-commerce experience for modern everyday style.",
   icons: {
-    icon: "/icon.svg",
+    icon: "/images/shopsphere-icon-transparent.png",
+    shortcut: "/images/shopsphere-icon-transparent.png",
+    apple: "/images/shopsphere-icon-transparent.png",
   },
 };
 
@@ -33,9 +35,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${cormorant.variable} h-full antialiased`}
+      className={`${inter.variable} ${cormorant.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground">
+      <body className="min-h-full flex flex-col bg-[#F8F6F2] text-[#141414]">
         <CartProvider>
           <SiteHeader />
           <main className="flex-1">{children}</main>

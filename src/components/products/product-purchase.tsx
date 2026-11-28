@@ -52,10 +52,12 @@ export function ProductPurchase({
   }
 
   return (
-    <div className="mt-6 space-y-4">
+    <div className="mt-8 space-y-6">
       {product.variants.length ? (
         <div>
-          <h2 className="mb-2 text-sm font-medium">Variants</h2>
+          <p className="mb-3 text-[11px] uppercase tracking-[0.12em] text-[#6E6A65]">
+            {selectedVariant ? `${selectedVariant.name} — ${selectedVariant.value}` : "Select Option"}
+          </p>
           <div className="flex flex-wrap gap-2">
             {product.variants.map((v) => {
               const active = v.id === selectedVariantId;
@@ -64,11 +66,13 @@ export function ProductPurchase({
                   key={v.id}
                   type="button"
                   onClick={() => setSelectedVariantId(v.id)}
-                  className={`rounded-md border px-3 py-1 text-sm transition-colors ${
-                    active ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent"
+                  className={`min-w-[52px] border px-4 py-2.5 text-[11px] uppercase tracking-[0.1em] transition-colors ${
+                    active
+                      ? "border-[#141414] bg-[#141414] text-white"
+                      : "border-[#E5E0D8] text-[#141414] hover:border-[#141414]"
                   }`}
                 >
-                  {v.name}: {v.value}
+                  {v.value}
                 </button>
               );
             })}
@@ -77,14 +81,13 @@ export function ProductPurchase({
       ) : null}
 
       <div className="flex gap-3">
-        <Button onClick={handleAddToCart} disabled={outOfStock}>
-          {outOfStock ? "Out of stock" : "Add to Cart"}
+        <Button onClick={handleAddToCart} disabled={outOfStock} className="h-12 flex-1 bg-[#141414] text-white hover:bg-[#141414]/90">
+          {outOfStock ? "Out of stock" : "Add to Bag"}
         </Button>
         <WishlistButton productId={product.id} />
       </div>
-      <p className="text-xs text-muted-foreground">
-        {selectedVariant ? `Selected: ${selectedVariant.name}: ${selectedVariant.value}. ` : ""}
-        Stock: {effectiveStock}
+      <p className="text-[11px] uppercase tracking-[0.12em] text-[#6E6A65]">
+        {outOfStock ? "Currently unavailable" : `In stock: ${effectiveStock}`}
       </p>
     </div>
   );

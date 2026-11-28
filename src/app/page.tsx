@@ -5,23 +5,23 @@ import { ProductSection } from "@/components/home/product-section";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getFeaturedProducts, getOfferProducts, getTrendingProducts } from "@/lib/catalog";
 
-function ProductSectionSkeleton({ title }: { title: string }) {
+function ProductSectionSkeleton({ dark = false }: { dark?: boolean }) {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-      <div className="mb-8 sm:mb-10">
-        <Skeleton className="h-3 w-28 rounded bg-[#DED7CB]" />
-        <Skeleton className="mt-4 h-10 w-64 rounded bg-[#DED7CB]" />
-        <Skeleton className="mt-3 h-4 w-80 max-w-full rounded bg-[#DED7CB]" />
-      </div>
-      <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="space-y-4">
-            <Skeleton className="aspect-[4/5] w-full rounded-xl bg-[#DED7CB]" />
-            <Skeleton className="h-3 w-20 rounded bg-[#DED7CB]" />
-            <Skeleton className="h-5 w-40 rounded bg-[#DED7CB]" />
-            <Skeleton className="h-4 w-24 rounded bg-[#DED7CB]" />
-          </div>
-        ))}
+    <section className={dark ? "bg-[#141414]" : "bg-[#F8F6F2]"}>
+      <div className="mx-auto max-w-[1600px] px-6 py-16 lg:px-10 lg:py-20">
+        <div className="mb-10">
+          <Skeleton className={`h-3 w-28 ${dark ? "bg-white/10" : "bg-[#E5E0D8]"}`} />
+          <Skeleton className={`mt-4 h-10 w-64 ${dark ? "bg-white/10" : "bg-[#E5E0D8]"}`} />
+        </div>
+        <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="space-y-4">
+              <Skeleton className={`aspect-[3/4] w-full ${dark ? "bg-white/10" : "bg-[#E5E0D8]"}`} />
+              <Skeleton className={`h-3 w-20 ${dark ? "bg-white/10" : "bg-[#E5E0D8]"}`} />
+              <Skeleton className={`h-5 w-40 ${dark ? "bg-white/10" : "bg-[#E5E0D8]"}`} />
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -31,6 +31,7 @@ async function FeaturedProducts() {
   const products = await getFeaturedProducts(4);
   return (
     <ProductSection
+      eyebrow="Curated Selection"
       title="Featured Products"
       description="Handpicked essentials chosen for quality, comfort, and timeless appeal."
       products={products}
@@ -42,9 +43,11 @@ async function TrendingProducts() {
   const products = await getTrendingProducts(4);
   return (
     <ProductSection
+      eyebrow="The Edit"
       title="Trending Now"
       description="Popular picks our customers are discovering and loving right now."
       products={products}
+      dark
     />
   );
 }
@@ -53,8 +56,9 @@ async function OfferProducts() {
   const products = await getOfferProducts(4);
   return (
     <ProductSection
-      title="Special Offers"
-      description="Thoughtful selections at prices worth pausing for."
+      eyebrow="Limited Run"
+      title="Special Selection"
+      description="Thoughtful pieces selected for the season."
       products={products}
     />
   );
@@ -62,17 +66,15 @@ async function OfferProducts() {
 
 export default function Home() {
   return (
-    <div className="bg-[#F5F1E9]">
+    <div className="bg-[#F8F6F2]">
       <HeroBanner />
-      <Suspense fallback={<ProductSectionSkeleton title="Featured Products" />}>
+      <Suspense fallback={<ProductSectionSkeleton />}>
         <FeaturedProducts />
       </Suspense>
-      <div className="border-y border-[#DED7CB] bg-[#DED7CB]/35">
-        <Suspense fallback={<ProductSectionSkeleton title="Trending Now" />}>
-          <TrendingProducts />
-        </Suspense>
-      </div>
-      <Suspense fallback={<ProductSectionSkeleton title="Special Offers" />}>
+      <Suspense fallback={<ProductSectionSkeleton dark />}>
+        <TrendingProducts />
+      </Suspense>
+      <Suspense fallback={<ProductSectionSkeleton />}>
         <OfferProducts />
       </Suspense>
     </div>

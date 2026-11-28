@@ -26,7 +26,7 @@ export function RemoveWishlistButton({ productId }: { productId: string }) {
   }
 
   return (
-    <Button variant="outline" size="sm" onClick={remove} disabled={loading} aria-label="Remove from wishlist">
+    <Button variant="outline" size="sm" onClick={remove} disabled={loading} aria-label="Remove from wishlist" className="border-[#E5E0D8] text-[#141414] hover:border-[#141414]">
       <Trash2 className="h-4 w-4" />
     </Button>
   );

@@ -13,6 +13,7 @@ export const openApiSpec = {
     { name: "Cart", description: "Cart APIs for logged-in users; guest cart uses localStorage and syncs on sign-in" },
     { name: "Wishlist", description: "Wishlist APIs for logged-in users" },
     { name: "Orders", description: "Checkout and order APIs" },
+    { name: "Returns", description: "Cancellation and return request APIs" },
   ],
   paths: {
     "/api/auth/{all}": {
@@ -164,6 +165,35 @@ export const openApiSpec = {
           },
         },
         responses: { "201": { description: "Order created" }, "400": { description: "Invalid input or empty cart" }, "401": { description: "Unauthorized" } },
+      },
+    },
+    "/api/returns": {
+      post: {
+        tags: ["Returns"],
+        summary: "Request a cancellation or return for an owned order",
+        security: [{ cookieAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["orderId", "type", "reason"],
+                properties: {
+                  orderId: { type: "string", format: "uuid" },
+                  type: { type: "string", enum: ["cancel", "return"] },
+                  reason: { type: "string", minLength: 5, maxLength: 500 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "201": { description: "Request created" },
+          "400": { description: "Invalid input, duplicate request, or ineligible order" },
+          "401": { description: "Unauthorized" },
+          "404": { description: "Order not found" },
+        },
       },
     },
     "/api/products/{slug}/reviews": {

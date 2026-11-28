@@ -62,7 +62,7 @@ export function WishlistButton({ productId }: { productId: string }) {
   }
 
   return (
-    <Button variant={active ? "default" : "outline"} onClick={toggle} disabled={loading}>
+    <Button variant={active ? "default" : "outline"} onClick={toggle} disabled={loading} className={active ? "bg-[#141414] text-white" : "border-[#E5E0D8] text-[#141414] hover:border-[#141414]"}>
       <Heart className={`mr-2 h-4 w-4 ${active ? "fill-current" : ""}`} />
       {active ? "Wishlisted" : "Add to Wishlist"}
     </Button>

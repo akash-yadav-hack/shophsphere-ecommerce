@@ -17,7 +17,7 @@ export function ReviewForm({ slug, canReview }: { slug: string; canReview: boole
   const [loading, setLoading] = useState(false);
 
   if (!canReview) {
-    return <p className="text-sm text-muted-foreground">Sign in to write a review.</p>;
+    return <p className="text-sm text-[#6E6A65]">Sign in to write a review.</p>;
   }
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -51,14 +51,14 @@ export function ReviewForm({ slug, canReview }: { slug: string; canReview: boole
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3 border-t pt-4">
+    <form onSubmit={submit} className="space-y-4 border-t border-[#E5E0D8] pt-6">
       <div className="space-y-2">
-        <Label htmlFor="rating">Rating</Label>
+        <Label htmlFor="rating" className="text-[11px] uppercase tracking-[0.12em] text-[#6E6A65]">Rating</Label>
         <select
           id="rating"
           value={rating}
           onChange={(e) => setRating(e.target.value)}
-          className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+          className="h-11 w-full border border-[#E5E0D8] bg-transparent px-3 text-sm text-[#141414] outline-none focus:border-[#A68A64]"
         >
           {[5, 4, 3, 2, 1].map((r) => (
             <option key={r} value={r}>
@@ -68,7 +68,7 @@ export function ReviewForm({ slug, canReview }: { slug: string; canReview: boole
         </select>
       </div>
       <div className="space-y-2">
-        <Label htmlFor="comment">Comment</Label>
+        <Label htmlFor="comment" className="text-[11px] uppercase tracking-[0.12em] text-[#6E6A65]">Comment</Label>
         <Textarea
           id="comment"
           value={comment}
@@ -76,20 +76,22 @@ export function ReviewForm({ slug, canReview }: { slug: string; canReview: boole
           placeholder="Share your experience..."
           required
           minLength={1}
+          className="border-[#E5E0D8] bg-transparent text-[#141414]"
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="image">Product image (optional)</Label>
+        <Label htmlFor="image" className="text-[11px] uppercase tracking-[0.12em] text-[#6E6A65]">Product image (optional)</Label>
         <Input
           id="image"
           name="image"
           type="file"
           accept="image/*"
           onChange={(e) => setImage(e.target.files?.[0] ?? null)}
+          className="border-[#E5E0D8] bg-transparent text-[#141414]"
         />
-        <p className="text-xs text-muted-foreground">Optional. JPG/PNG/WebP, max 5MB. Uploaded to ImageKit.</p>
+        <p className="text-[11px] uppercase tracking-[0.08em] text-[#6E6A65]">Optional. JPG/PNG/WebP, max 5MB.</p>
       </div>
-      <Button type="submit" disabled={loading || !comment.trim()}>
+      <Button type="submit" disabled={loading || !comment.trim()} className="bg-[#141414] text-white hover:bg-[#141414]/90">
         {loading ? "Submitting..." : "Submit review"}
       </Button>
     </form>

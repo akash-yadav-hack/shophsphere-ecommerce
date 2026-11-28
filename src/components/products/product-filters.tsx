@@ -13,18 +13,18 @@ type Props = {
 
 export async function ProductFilters({ search, category, sort, minPrice, maxPrice }: Props) {
   const categories = await getCategories();
-  const fieldClass = "h-11 rounded-md border-[#DED7CB] bg-white px-3.5 text-sm text-[#29251F] placeholder:text-[#625F59] focus-visible:ring-[#C3A77D]/30";
+  const fieldClass = "h-11 w-full border border-[#E5E0D8] bg-transparent px-3.5 text-sm text-[#141414] outline-none transition placeholder:text-[#141414]/35 focus:border-[#A68A64]";
 
   return (
-    <form className="grid gap-5 border border-[#DED7CB] bg-white p-5 sm:p-6 md:grid-cols-2 xl:grid-cols-5">
+    <form className="grid gap-5 border border-[#E5E0D8] bg-white p-5 sm:p-6 md:grid-cols-2 xl:grid-cols-5">
       <div className="space-y-2 xl:col-span-2">
-        <Label htmlFor="search" className="text-xs font-medium uppercase tracking-[0.14em] text-[#625F59]">Search</Label>
+        <Label htmlFor="search" className="text-[11px] uppercase tracking-[0.12em] text-[#6E6A65]">Search</Label>
         <Input id="search" name="search" defaultValue={search} placeholder="Search products..." className={fieldClass} />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="category" className="text-xs font-medium uppercase tracking-[0.14em] text-[#625F59]">Category</Label>
-        <select id="category" name="category" defaultValue={category ?? ""} className={`${fieldClass} w-full`}>
+        <Label htmlFor="category" className="text-[11px] uppercase tracking-[0.12em] text-[#6E6A65]">Category</Label>
+        <select id="category" name="category" defaultValue={category ?? ""} className={fieldClass}>
           <option value="">All categories</option>
           {categories.map((c) => (
             <option key={c.id} value={c.slug}>{c.name}</option>
@@ -33,8 +33,8 @@ export async function ProductFilters({ search, category, sort, minPrice, maxPric
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="sort" className="text-xs font-medium uppercase tracking-[0.14em] text-[#625F59]">Sort</Label>
-        <select id="sort" name="sort" defaultValue={sort ?? "newest"} className={`${fieldClass} w-full`}>
+        <Label htmlFor="sort" className="text-[11px] uppercase tracking-[0.12em] text-[#6E6A65]">Sort</Label>
+        <select id="sort" name="sort" defaultValue={sort ?? "newest"} className={fieldClass}>
           <option value="newest">Newest</option>
           <option value="price-asc">Price: Low to High</option>
           <option value="price-desc">Price: High to Low</option>
@@ -43,7 +43,7 @@ export async function ProductFilters({ search, category, sort, minPrice, maxPric
       </div>
 
       <div className="space-y-2">
-        <Label className="text-xs font-medium uppercase tracking-[0.14em] text-[#625F59]">Price range</Label>
+        <Label className="text-[11px] uppercase tracking-[0.12em] text-[#6E6A65]">Price range</Label>
         <div className="flex gap-2">
           <Input name="minPrice" type="number" min="0" defaultValue={minPrice} placeholder="Min" className={fieldClass} />
           <Input name="maxPrice" type="number" min="0" defaultValue={maxPrice} placeholder="Max" className={fieldClass} />
@@ -51,8 +51,8 @@ export async function ProductFilters({ search, category, sort, minPrice, maxPric
       </div>
 
       <div className="flex flex-wrap items-end gap-3 md:col-span-2 xl:col-span-5">
-        <Button type="submit" className="min-w-[120px] rounded-none bg-[#29251F] text-white hover:bg-[#29251F]/90">Apply Filters</Button>
-        <Button type="button" variant="outline" asChild className="min-w-[120px] rounded-none border-[#DED7CB] bg-transparent hover:bg-[#DED7CB]/40">
+        <Button type="submit" className="min-w-[140px] bg-[#141414] text-white hover:bg-[#141414]/90">Apply Filters</Button>
+        <Button type="button" variant="outline" asChild className="min-w-[140px] border-[#E5E0D8] bg-transparent hover:border-[#141414]">
           <a href="/products">Reset</a>
         </Button>
       </div>

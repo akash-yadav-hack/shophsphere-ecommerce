@@ -1,16 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { formatPrice } from "@/lib/format";
 import type { ProductCardData } from "@/lib/catalog";
+import { cn } from "@/lib/utils";
 
-export function ProductCard({ product }: { product: ProductCardData }) {
+export function ProductCard({ product, dark = false }: { product: ProductCardData; dark?: boolean }) {
   return (
     <Link href={`/products/${product.slug}`} className="group block h-full">
-      <Card className="h-full overflow-hidden border-[#DED7CB] bg-white shadow-none transition-colors duration-300 group-hover:border-[#C3A77D]/50">
-        <div className="relative aspect-[4/5] overflow-hidden bg-[#F5F1E9]">
+      <div className={cn("h-full", dark ? "text-[#F8F6F2]" : "text-[#141414]")}>
+        <div className={cn("relative aspect-[3/4] overflow-hidden border", dark ? "border-white/15 bg-[#1E1E1E]" : "border-[#E5E0D8] bg-[#EFEAE2]")}>
           {product.imageUrl ? (
             <Image
               src={product.imageUrl}
@@ -20,25 +19,25 @@ export function ProductCard({ product }: { product: ProductCardData }) {
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
             />
           ) : null}
-          {product.isOffer && product.offerLabel ? (
-            <Badge className="absolute left-3 top-3 rounded-none bg-[#78816B] px-2.5 py-1 text-[10px] font-medium tracking-[0.08em] text-white hover:bg-[#78816B]">
-              {product.offerLabel}
-            </Badge>
+          {product.isOffer ? (
+            <span className={cn("absolute left-3 top-3 border px-2 py-1 text-[10px] uppercase tracking-[0.12em]", dark ? "border-white/20 bg-[#141414]/80 text-[#F8F6F2]" : "border-[#E5E0D8] bg-[#F8F6F2]/92 text-[#141414]")}>
+              Limited Run
+            </span>
           ) : null}
         </div>
-        <CardContent className="space-y-2 p-5">
-          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#625F59]">{product.categoryName}</p>
-          <h3 className="line-clamp-1 font-sans text-[15px] font-medium text-[#29251F]">{product.name}</h3>
+        <div className="space-y-2 pt-4">
+          <p className={cn("text-[11px] uppercase tracking-[0.12em]", dark ? "text-[#F8F6F2]/60" : "text-[#6E6A65]")}>{product.categoryName}</p>
+          <h3 className={cn("line-clamp-1 font-heading text-2xl leading-tight", dark ? "text-[#F8F6F2]" : "text-[#141414]")}>{product.name}</h3>
           <div className="flex items-center gap-2 pt-1">
-            <span className="text-[15px] font-medium text-[#29251F]">{formatPrice(product.price)}</span>
+            <span className={cn("text-sm", dark ? "text-[#F8F6F2]" : "text-[#141414]")}>{formatPrice(product.price)}</span>
             {product.compareAtPrice ? (
-              <span className="text-sm text-[#625F59] line-through">
+              <span className={cn("text-sm line-through", dark ? "text-[#F8F6F2]/45" : "text-[#6E6A65]")}>
                 {formatPrice(product.compareAtPrice)}
               </span>
             ) : null}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </Link>
   );
 }

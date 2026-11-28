@@ -50,40 +50,40 @@
 }
 
 :root {
-  --background: #f5f1e9;
-  --foreground: #29251f;
-  --card: #ffffff;
-  --card-foreground: #29251f;
-  --popover: #ffffff;
-  --popover-foreground: #29251f;
-  --primary: #29251f;
-  --primary-foreground: #ffffff;
-  --secondary: #ded7cb;
-  --secondary-foreground: #29251f;
-  --muted: #ded7cb;
-  --muted-foreground: #625f59;
-  --accent: #78816b;
-  --accent-foreground: #ffffff;
+  --background: #F8F6F2;
+  --foreground: #141414;
+  --card: #FFFFFF;
+  --card-foreground: #141414;
+  --popover: #FFFFFF;
+  --popover-foreground: #141414;
+  --primary: #141414;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F8F6F2;
+  --secondary-foreground: #141414;
+  --muted: #F8F6F2;
+  --muted-foreground: #6E6A65;
+  --accent: #A68A64;
+  --accent-foreground: #FFFFFF;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: #ded7cb;
-  --input: #ded7cb;
-  --ring: #c3a77d;
-  --brand-accent: #c3a77d;
-  --brand-olive: #78816b;
-  --chart-1: #c3a77d;
-  --chart-2: #78816b;
-  --chart-3: #29251f;
-  --chart-4: #ded7cb;
-  --chart-5: #625f59;
-  --radius: 0.5rem;
-  --sidebar: #f5f1e9;
-  --sidebar-foreground: #29251f;
-  --sidebar-primary: #29251f;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #ded7cb;
-  --sidebar-accent-foreground: #29251f;
-  --sidebar-border: #ded7cb;
-  --sidebar-ring: #c3a77d;
+  --border: #E5E0D8;
+  --input: #E5E0D8;
+  --ring: #A68A64;
+  --brand-accent: #A68A64;
+  --brand-olive: #A68A64;
+  --chart-1: #A68A64;
+  --chart-2: #141414;
+  --chart-3: #6E6A65;
+  --chart-4: #E5E0D8;
+  --chart-5: #F8F6F2;
+  --radius: 0rem;
+  --sidebar: #F8F6F2;
+  --sidebar-foreground: #141414;
+  --sidebar-primary: #141414;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #F8F6F2;
+  --sidebar-accent-foreground: #141414;
+  --sidebar-border: #E5E0D8;
+  --sidebar-ring: #A68A64;
 }
 
 .dark {
@@ -142,4 +142,7 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+body:has([data-checkout]) header[data-site-header] {
+  display: none;
 }

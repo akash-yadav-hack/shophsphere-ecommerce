@@ -13,42 +13,42 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { cn } from "@/lib/utils";
 
 const navItems = [
-  { href: "/", label: "Home" },
-  { href: "/products", label: "Products" },
+  { href: "/products", label: "The Collection" },
   { href: "/categories", label: "Categories" },
+  { href: "/products?category=men", label: "Men" },
+  { href: "/products?category=women", label: "Women" },
 ];
 
 function NavLink({ href, label, mobile = false }: { href: string; label: string; mobile?: boolean }) {
   const pathname = usePathname();
-  const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const active = href === "/" ? pathname === "/" : pathname === href || (href !== "/products" && pathname.startsWith(href));
   return (
     <Link
       href={href}
       className={cn(
-        "text-sm font-medium transition-colors duration-200",
+        "text-[11px] uppercase tracking-[0.12em] transition-colors duration-200",
         mobile
-          ? "rounded-md px-3 py-2.5 hover:bg-[#DED7CB]"
-          : "relative px-1 py-2 text-[#625F59] hover:text-[#29251F]",
-        active && (mobile ? "bg-[#DED7CB] text-[#29251F]" : "text-[#29251F]"),
+          ? "px-3 py-3 border-b border-[#E5E0D8] hover:text-[#A68A64]"
+          : "relative py-2 text-[#6E6A65] hover:text-[#141414]",
+        active && (mobile ? "text-[#141414]" : "text-[#141414]"),
       )}
     >
       {label}
-      {!mobile && active ? <span className="absolute inset-x-0 -bottom-[21px] h-px bg-[#29251F]" /> : null}
+      {!mobile && active ? <span className="absolute inset-x-0 -bottom-[23px] h-px bg-[#141414]" /> : null}
     </Link>
   );
 }
 
 function NavLinks({ mobile = false }: { mobile?: boolean }) {
   return (
-    <nav className={cn(mobile ? "mt-8 flex flex-col gap-1" : "hidden items-center gap-7 md:flex")}>
+    <nav className={cn(mobile ? "mt-8 flex flex-col" : "hidden items-center gap-7 md:flex")}>
       {navItems.map((item) => (
-        <NavLink key={item.href} {...item} mobile={mobile} />
+        <NavLink key={item.href + item.label} {...item} mobile={mobile} />
       ))}
       {mobile ? (
         <>
           <NavLink href="/wishlist" label="Wishlist" mobile />
           <NavLink href="/cart" label="Cart" mobile />
-          <NavLink href="/account" label="My Account" mobile />
         </>
       ) : null}
     </nav>
@@ -67,39 +67,39 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#DED7CB] bg-[#F5F1E9]/92 backdrop-blur-md">
-      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header data-site-header className="sticky top-0 z-50 border-b border-[#E5E0D8] bg-[#F8F6F2]/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-[72px] max-w-[1600px] items-center justify-between gap-4 px-6 lg:px-10">
         <div className="flex items-center gap-3 md:gap-10">
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden text-[#29251F] hover:bg-[#DED7CB]" aria-label="Open menu">
+              <Button variant="ghost" size="icon" className="md:hidden text-[#141414] hover:bg-transparent" aria-label="Open menu">
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-[300px] border-[#DED7CB] bg-[#F5F1E9] px-5">
+            <SheetContent side="left" className="w-[300px] border-[#E5E0D8] bg-[#F8F6F2] px-5">
               <SheetTitle className="sr-only">Navigation menu</SheetTitle>
-              <div className="pt-2"><BrandMark className="text-[1.5rem]" /></div>
-              <Suspense fallback={<div className="mt-8 h-40 animate-pulse rounded bg-[#DED7CB]" />}>
+              <div className="pt-2"><BrandMark /></div>
+              <Suspense fallback={<div className="mt-8 h-40 animate-pulse bg-[#E5E0D8]/40" />}>
                 <NavLinks mobile />
               </Suspense>
             </SheetContent>
           </Sheet>
 
           <BrandMark />
-          <Suspense fallback={<div className="hidden h-8 w-56 animate-pulse rounded bg-[#DED7CB] md:block" />}>
+          <Suspense fallback={<div className="hidden h-8 w-56 animate-pulse bg-[#E5E0D8]/40 md:block" />}>
             <NavLinks />
           </Suspense>
         </div>
 
-        <div className="flex items-center gap-1 sm:gap-2">
-          <Button variant="ghost" size="icon" asChild aria-label="Wishlist" className="text-[#29251F] hover:bg-[#DED7CB]">
-            <Link href="/wishlist"><Heart className="h-[19px] w-[19px]" /></Link>
+        <div className="flex items-center gap-1 sm:gap-3">
+          <Button variant="ghost" size="icon" asChild aria-label="Wishlist" className="text-[#141414] hover:bg-transparent hover:text-[#A68A64]">
+            <Link href="/wishlist"><Heart className="h-[18px] w-[18px]" strokeWidth={1.5} /></Link>
           </Button>
-          <Button variant="ghost" size="icon" asChild aria-label="Cart" className="relative text-[#29251F] hover:bg-[#DED7CB]">
+          <Button variant="ghost" size="icon" asChild aria-label="Cart" className="relative text-[#141414] hover:bg-transparent hover:text-[#A68A64]">
             <Link href="/cart">
-              <ShoppingBag className="h-[19px] w-[19px]" />
+              <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.5} />
               {isReady && itemCount > 0 ? (
-                <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#29251F] px-1 text-[10px] font-medium text-white">
+                <span className="absolute -right-0.5 -top-0.5 flex h-[16px] min-w-[16px] items-center justify-center bg-[#141414] px-1 text-[9px] font-medium text-white">
                   {itemCount > 99 ? "99+" : itemCount}
                 </span>
               ) : null}
@@ -107,20 +107,20 @@ export function SiteHeader() {
           </Button>
 
           {isPending ? (
-            <div className="ml-1 h-9 w-20 animate-pulse rounded-full bg-[#DED7CB]" />
+            <div className="ml-1 h-9 w-20 animate-pulse bg-[#E5E0D8]/40" />
           ) : session?.user ? (
-            <div className="ml-1 flex items-center gap-2">
-              <Button variant="ghost" size="sm" asChild className="hidden rounded-full px-3 text-[#29251F] hover:bg-[#DED7CB] sm:inline-flex">
-                <Link href="/account"><User className="mr-1.5 h-4 w-4" />{session.user.name?.split(" ")[0] ?? "Account"}</Link>
-              </Button>
-              <Button variant="outline" size="sm" onClick={handleSignOut} className="rounded-full border-[#DED7CB] bg-transparent px-4 hover:bg-[#DED7CB]">
+            <div className="ml-1 flex items-center gap-3">
+              <Link href="/account" className="hidden items-center text-[11px] uppercase tracking-[0.12em] text-[#6E6A65] hover:text-[#141414] sm:inline-flex">
+                <User className="mr-1.5 h-4 w-4" strokeWidth={1.5} />{session.user.name?.split(" ")[0] ?? "Account"}
+              </Link>
+              <button onClick={handleSignOut} className="text-[11px] uppercase tracking-[0.12em] text-[#6E6A65] hover:text-[#141414]">
                 Sign out
-              </Button>
+              </button>
             </div>
           ) : (
-            <div className="ml-1 flex items-center gap-2">
-              <Button variant="ghost" size="sm" asChild className="rounded-full px-4 text-[#29251F] hover:bg-[#DED7CB]"><Link href="/sign-in">Sign in</Link></Button>
-              <Button size="sm" asChild className="rounded-full bg-[#29251F] px-4 text-white hover:bg-[#29251F]/90"><Link href="/sign-up">Sign up</Link></Button>
+            <div className="ml-1 flex items-center gap-4">
+              <Link href="/sign-in" className="text-[11px] uppercase tracking-[0.12em] text-[#6E6A65] hover:text-[#141414]">Sign in</Link>
+              <Link href="/sign-up" className="hidden border border-[#141414] px-4 py-2 text-[11px] uppercase tracking-[0.12em] text-[#141414] transition hover:bg-[#141414] hover:text-white sm:inline-flex">Sign up</Link>
             </div>
           )}
         </div>

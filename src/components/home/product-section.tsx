@@ -1,38 +1,43 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import type { ProductCardData } from "@/lib/catalog";
 import { ProductCard } from "@/components/products/product-card";
+import { cn } from "@/lib/utils";
 
 export function ProductSection({
+  eyebrow = "ShopSphere Edit",
   title,
   description,
   products,
   href = "/products",
+  dark = false,
 }: {
+  eyebrow?: string;
   title: string;
   description: string;
   products: ProductCardData[];
   href?: string;
+  dark?: boolean;
 }) {
   if (!products.length) return null;
   return (
-    <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-      <div className="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
-        <div className="max-w-xl">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C3A77D]">ShopSphere Edit</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#29251F] sm:text-[2.5rem] sm:leading-[1.1]">{title}</h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#625F59] sm:text-base">{description}</p>
+    <section className={cn("border-t border-[#E5E0D8]", dark ? "bg-[#141414] text-[#F8F6F2]" : "bg-[#F8F6F2] text-[#141414]")}>
+      <div className="mx-auto max-w-[1600px] px-6 py-16 lg:px-10 lg:py-20">
+        <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-xl">
+            <p className={cn("text-[11px] uppercase tracking-[0.12em]", dark ? "text-[#A68A64]" : "text-[#A68A64]")}>{eyebrow}</p>
+            <h2 className="mt-3 font-heading text-4xl font-medium leading-[1.05] tracking-tight sm:text-5xl">{title}</h2>
+            <p className={cn("mt-4 text-sm leading-relaxed sm:text-base", dark ? "text-[#F8F6F2]/70" : "text-[#6E6A65]")}>{description}</p>
+          </div>
+          <Link href={href} className={cn("text-[11px] uppercase tracking-[0.12em] underline underline-offset-4 decoration-[#A68A64]/60", dark ? "text-[#F8F6F2]" : "text-[#141414]")}>
+            View All
+          </Link>
         </div>
-        <Button variant="outline" asChild className="w-fit rounded-none border-[#DED7CB] bg-transparent px-6 text-[#29251F] hover:bg-[#DED7CB]/40">
-          <Link href={href}>View all <ArrowRight className="ml-1 h-4 w-4" /></Link>
-        </Button>
-      </div>
-      <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-        {products.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
+        <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          {products.map((product) => (
+            <ProductCard key={product.id} product={product} dark={dark} />
+          ))}
+        </div>
       </div>
     </section>
   );

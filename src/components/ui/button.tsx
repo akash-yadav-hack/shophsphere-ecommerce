@@ -4,29 +4,29 @@ import { cn } from "cn"
 import { Slot } from "radix-ui"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all duration-200 outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-none border border-transparent bg-clip-padding text-[11px] font-medium uppercase tracking-[0.12em] whitespace-nowrap transition-all duration-300 outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-[#29251F] text-white hover:bg-[#29251F]/90 shadow-none",
+        default: "bg-[#141414] text-white hover:bg-[#141414]/90 shadow-none",
         outline:
-          "border-[#DED7CB] bg-transparent text-[#29251F] hover:bg-[#DED7CB] hover:text-[#29251F]",
+          "border-[#E5E0D8] bg-transparent text-[#141414] hover:border-[#141414] hover:bg-transparent",
         secondary:
-          "bg-[#DED7CB] text-[#29251F] hover:bg-[#DED7CB]",
+          "bg-[#F8F6F2] text-[#141414] border-[#E5E0D8] hover:bg-[#EFEAE2]",
         ghost:
-          "text-[#29251F] hover:bg-[#DED7CB] hover:text-[#29251F]",
+          "text-[#141414] hover:bg-[#EFEAE2] hover:text-[#141414]",
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
-        link: "text-primary underline-offset-4 hover:underline",
+        link: "text-primary underline-offset-4 hover:underline normal-case tracking-normal text-sm",
       },
       size: {
         default:
-          "h-10 gap-1.5 px-5 has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4",
-        xs: "h-7 gap-1 px-3 text-xs has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-start]:pl-2.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-9 gap-1.5 px-4 text-[0.82rem] has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-12 gap-2 px-7 text-sm has-data-[icon=inline-end]:pr-6 has-data-[icon=inline-start]:pl-6",
+          "h-11 gap-1.5 px-6 has-data-[icon=inline-end]:pr-5 has-data-[icon=inline-start]:pl-5",
+        xs: "h-8 gap-1 px-3 text-[10px] has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-start]:pl-2.5 [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-10 gap-1.5 px-4 text-[10px] has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3 [&_svg:not([class*='size-'])]:size-3.5",
+        lg: "h-12 gap-2 px-8 text-[11px] has-data-[icon=inline-end]:pr-6 has-data-[icon=inline-start]:pl-6",
         icon: "size-10",
-        "icon-xs": "size-7 [&_svg:not([class*='size-'])]:size-3.5",
+        "icon-xs": "size-8 [&_svg:not([class*='size-'])]:size-3.5",
         "icon-sm": "size-9",
         "icon-lg": "size-11",
       },
