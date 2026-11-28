@@ -65,21 +65,11 @@ npm install
 
 ### 2. Configure environment variables
 
-```bash
-cp .env.example .env.local
-```
-
-On Windows PowerShell:
-
-```powershell
-Copy-Item .env.example .env.local
-```
-
-Fill in your own values in `.env.local`, using the placeholders in `.env.example` as a guide. **Never commit `.env.local` or share its contents** — it is gitignored. The database seeder reads `.env.local` directly.
+Create a `.env.local` file in the project root with the settings your environment needs: a database connection, an auth base URL and secret, and any optional email or image-hosting settings. Use values generated for your own machine. **Never commit `.env.local` or share its contents** — it is gitignored. The database seeder reads `.env.local` directly.
 
 ### 3. Start PostgreSQL
 
-Start PostgreSQL with your own credentials — locally, in Docker, or with a hosted database — and point your local configuration at it. This repository ships only a placeholder template; real connection strings and credentials belong in your ignored `.env.local` and must never be committed.
+Start PostgreSQL with your own credentials — locally, in Docker, or with a hosted database — and point your local configuration at it. No environment files, templates or credentials are committed to this repository.
 
 ### 4. Migrate and seed
 
@@ -107,7 +97,7 @@ There is no seeded login password — create your own account at `/sign-up`. Ord
 
 ## Environment variables
 
-All configuration is read from environment variables. Copy the committed placeholder template `.env.example` to `.env.local` and fill in the values for your own machine. Your real values stay in `.env.local`, which is gitignored — never commit or publish it.
+All configuration is read from environment variables supplied through your ignored local `.env.local` file. No environment template or values are committed to this repository. Keep your configuration local and never publish it.
 
 ## Scripts
 
