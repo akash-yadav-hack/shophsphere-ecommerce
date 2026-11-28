@@ -16,9 +16,9 @@ export default function CheckoutPage() {
   return (
     <>
       <header className="sticky top-0 z-50 border-b border-[#E5E0D8] bg-[#F8F6F2]/95 backdrop-blur-sm">
-        <div className="relative mx-auto flex h-[72px] max-w-[1600px] items-center justify-center px-6 lg:px-10">
+        <div className="relative mx-auto flex h-14 max-w-6xl items-center justify-center px-6">
           <BrandMark variant="horizontal" />
-          <div className="absolute right-6 flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-[#6E6A65] lg:right-10">
+          <div className="absolute right-6 flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-[#6E6A65]">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" className="h-[14px] w-[14px]" aria-hidden="true">
               <rect x="5" y="11" width="14" height="10" rx="1.25" />
               <path d="M8 11V8a4 4 0 1 1 8 0v3" />
@@ -27,7 +27,7 @@ export default function CheckoutPage() {
           </div>
         </div>
       </header>
-      <div data-checkout className="mx-auto max-w-[1600px] px-6 py-10 lg:px-10 lg:py-14">
+      <div data-checkout className="mx-auto max-w-6xl px-6 py-6">
         <h1 className="sr-only">Checkout</h1>
         <Suspense fallback={<div className="h-64 animate-pulse bg-[#E5E0D8]/50" />}>
           <CheckoutGate />
