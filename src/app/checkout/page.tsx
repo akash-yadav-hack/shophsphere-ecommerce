@@ -4,12 +4,29 @@ import { Suspense } from "react";
 
 import { BrandMark } from "@/components/layout/brand";
 import { auth } from "@/lib/auth";
+import { getAddressesForUser } from "@/lib/addresses";
 import { CheckoutClient } from "./checkout-client";
 
 async function CheckoutGate() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user) redirect("/sign-in?next=/checkout");
-  return <CheckoutClient />;
+  const addresses = await getAddressesForUser(session.user.id);
+  return (
+    <CheckoutClient
+      savedAddresses={addresses.map((a) => ({
+        id: a.id,
+        fullName: a.fullName,
+        phone: a.phone,
+        line1: a.line1,
+        line2: a.line2,
+        city: a.city,
+        state: a.state,
+        postalCode: a.postalCode,
+        country: a.country,
+        isDefault: a.isDefault,
+      }))}
+    />
+  );
 }
 
 export default function CheckoutPage() {

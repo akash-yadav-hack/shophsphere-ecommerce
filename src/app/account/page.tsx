@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { auth } from "@/lib/auth";
+import { getAddressesForUser } from "@/lib/addresses";
 import { getAccountSummary, getOrdersForUser } from "@/lib/orders";
 import { getWishlistForUser } from "@/lib/wishlist";
 
@@ -13,10 +14,11 @@ async function AccountContent() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user) redirect("/sign-in?next=/account");
 
-  const [summary, orders, wishlist] = await Promise.all([
+  const [summary, orders, wishlist, addresses] = await Promise.all([
     getAccountSummary(session.user.id),
     getOrdersForUser(session.user.id),
     getWishlistForUser(session.user.id),
+    getAddressesForUser(session.user.id),
   ]);
 
   return (
@@ -42,6 +44,18 @@ async function AccountContent() {
         price: item.price,
         imageUrl: item.imageUrl,
         stock: item.stock,
+      }))}
+      addresses={addresses.map((a) => ({
+        id: a.id,
+        fullName: a.fullName,
+        phone: a.phone,
+        line1: a.line1,
+        line2: a.line2,
+        city: a.city,
+        state: a.state,
+        postalCode: a.postalCode,
+        country: a.country,
+        isDefault: a.isDefault,
       }))}
     />
   );

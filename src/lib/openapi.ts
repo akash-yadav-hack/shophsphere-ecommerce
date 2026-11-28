@@ -14,7 +14,18 @@ export const openApiSpec = {
     { name: "Wishlist", description: "Wishlist APIs for logged-in users" },
     { name: "Orders", description: "Checkout and order APIs" },
     { name: "Returns", description: "Cancellation and return request APIs" },
+    { name: "Account", description: "Account and saved address APIs" },
   ],
+  components: {
+    securitySchemes: {
+      cookieAuth: {
+        type: "apiKey",
+        in: "cookie",
+        name: "better-auth.session_token",
+        description: "Better Auth session cookie",
+      },
+    },
+  },
   paths: {
     "/api/auth/{all}": {
       get: {
@@ -138,9 +149,15 @@ export const openApiSpec = {
       },
     },
     "/api/orders": {
+      get: {
+        tags: ["Orders"],
+        summary: "List current user's orders",
+        security: [{ cookieAuth: [] }],
+        responses: { "200": { description: "Orders" }, "401": { description: "Unauthorized" } },
+      },
       post: {
         tags: ["Orders"],
-        summary: "Create order from current user's cart (mock COD)",
+        summary: "Create order from current user's cart (mock checkout)",
         security: [{ cookieAuth: [] }],
         requestBody: {
           required: true,
@@ -158,16 +175,90 @@ export const openApiSpec = {
                   state: { type: "string" },
                   postalCode: { type: "string" },
                   country: { type: "string", default: "India" },
-                  paymentMethod: { type: "string", enum: ["cod_mock"] },
+                  paymentMethod: { type: "string", enum: ["cod_mock", "mock_card"] },
+                  deliveryMethod: { type: "string", enum: ["standard", "express"] },
+                  couponCode: { type: "string" },
                 },
               },
             },
           },
         },
-        responses: { "201": { description: "Order created" }, "400": { description: "Invalid input or empty cart" }, "401": { description: "Unauthorized" } },
+        responses: { "201": { description: "Order created" }, "400": { description: "Invalid input, empty cart, or invalid coupon" }, "401": { description: "Unauthorized" } },
       },
     },
+    "/api/orders/{id}": {
+      get: {
+        tags: ["Orders"],
+        summary: "Fetch order confirmation/details",
+        security: [{ cookieAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        responses: { "200": { description: "Order detail" }, "401": { description: "Unauthorized" }, "404": { description: "Not found" } },
+      },
+    },
+    "/api/orders/{id}/tracking": {
+      get: {
+        tags: ["Orders"],
+        summary: "Get status timeline for order",
+        security: [{ cookieAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        responses: { "200": { description: "Tracking timeline" }, "401": { description: "Unauthorized" }, "404": { description: "Not found" } },
+      },
+    },
+    "/api/orders/{id}/cancel": {
+      post: {
+        tags: ["Orders"],
+        summary: "Cancel eligible order (MVP rule)",
+        security: [{ cookieAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        responses: { "200": { description: "Cancelled" }, "400": { description: "Not eligible" }, "401": { description: "Unauthorized" }, "404": { description: "Not found" } },
+      },
+      patch: {
+        tags: ["Orders"],
+        summary: "Cancel eligible order (MVP rule)",
+        security: [{ cookieAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        responses: { "200": { description: "Cancelled" }, "400": { description: "Not eligible" }, "401": { description: "Unauthorized" }, "404": { description: "Not found" } },
+      },
+    },
+    "/api/orders/checkout": {
+      post: {
+        tags: ["Orders"],
+        summary: "Validate cart, apply coupon/delivery, create order, clear cart",
+        security: [{ cookieAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["fullName", "phone", "line1", "city", "state", "postalCode", "country"],
+                properties: {
+                  fullName: { type: "string" }, phone: { type: "string" }, line1: { type: "string" }, line2: { type: "string" },
+                  city: { type: "string" }, state: { type: "string" }, postalCode: { type: "string" }, country: { type: "string", default: "India" },
+                  paymentMethod: { type: "string", enum: ["cod_mock", "mock_card"] },
+                  deliveryMethod: { type: "string", enum: ["standard", "express"] },
+                  couponCode: { type: "string" },
+                },
+              },
+            },
+          },
+        },
+        responses: { "201": { description: "Order created" }, "400": { description: "Invalid input, empty cart, or invalid coupon" }, "401": { description: "Unauthorized" } },
+      },
+    },
+    "/api/addresses": {
+      get: { tags: ["Account"], summary: "List saved addresses", security: [{ cookieAuth: [] }], responses: { "200": { description: "Addresses" }, "401": { description: "Unauthorized" } } },
+      post: { tags: ["Account"], summary: "Create saved address", security: [{ cookieAuth: [] }], responses: { "201": { description: "Created" }, "400": { description: "Invalid input" }, "401": { description: "Unauthorized" } } },
+    },
+    "/api/addresses/{id}": {
+      patch: { tags: ["Account"], summary: "Update saved address", security: [{ cookieAuth: [] }], parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Updated" }, "401": { description: "Unauthorized" }, "404": { description: "Not found" } } },
+      delete: { tags: ["Account"], summary: "Delete saved address", security: [{ cookieAuth: [] }], parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Deleted" }, "401": { description: "Unauthorized" }, "404": { description: "Not found" } } },
+    },
+    "/api/account/addresses": {
+      get: { tags: ["Account"], summary: "List saved addresses for checkout", security: [{ cookieAuth: [] }], responses: { "200": { description: "Addresses" }, "401": { description: "Unauthorized" } } },
+    },
     "/api/returns": {
+      get: { tags: ["Returns"], summary: "List return/cancel requests", security: [{ cookieAuth: [] }], responses: { "200": { description: "Requests" }, "401": { description: "Unauthorized" } } },
       post: {
         tags: ["Returns"],
         summary: "Request a cancellation or return for an owned order",

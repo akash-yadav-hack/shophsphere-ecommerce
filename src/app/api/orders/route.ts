@@ -7,6 +7,7 @@ import { db } from "@/db";
 import { cartItems, carts, orderItems, orderStatusHistory, orders } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { getCartItemsForUser } from "@/lib/cart";
+import { getOrdersForUser } from "@/lib/orders";
 
 const checkoutSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
@@ -17,8 +18,17 @@ const checkoutSchema = z.object({
   state: z.string().trim().min(2).max(80),
   postalCode: z.string().trim().min(4).max(20),
   country: z.string().trim().min(2).max(80).default("India"),
-  paymentMethod: z.literal("cod_mock").default("cod_mock"),
+  paymentMethod: z.enum(["cod_mock", "mock_card"]).default("cod_mock"),
+  deliveryMethod: z.enum(["standard", "express"]).default("standard"),
+  couponCode: z.string().trim().max(40).optional().or(z.literal("")),
 });
+
+export async function GET() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const items = await getOrdersForUser(session.user.id);
+  return NextResponse.json({ items });
+}
 
 export async function POST(request: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -33,11 +43,20 @@ export async function POST(request: Request) {
   const items = await getCartItemsForUser(session.user.id);
   if (!items.length) return NextResponse.json({ error: "Cart is empty" }, { status: 400 });
 
-  const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
-  const deliveryFee = subtotal >= 2000 ? 0 : 99;
-  const discount = 0;
-  const total = subtotal - discount + deliveryFee;
   const shipping = parsed.data;
+  const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+  const couponCode = shipping.couponCode?.trim().toUpperCase() || "";
+  const discount =
+    couponCode === "SPHERE10" ? Math.round(subtotal * 0.1) :
+    couponCode === "LUXE500" ? 500 :
+    0;
+  if (couponCode && discount === 0) {
+    return NextResponse.json({ error: "Invalid coupon code" }, { status: 400 });
+  }
+  const deliveryFee =
+    shipping.deliveryMethod === "express" ? 199 :
+    subtotal >= 2000 ? 0 : 99;
+  const total = Math.max(0, subtotal - discount + deliveryFee);
 
   const orderId = await db.transaction(async (tx) => {
     const [order] = await tx
@@ -46,12 +65,13 @@ export async function POST(request: Request) {
         userId: session.user.id,
         status: "processing",
         paymentMethod: shipping.paymentMethod,
-        paymentStatus: "pending",
+        paymentStatus: shipping.paymentMethod === "mock_card" ? "paid_mock" : "pending",
         subtotal: subtotal.toFixed(2),
         discount: discount.toFixed(2),
         deliveryFee: deliveryFee.toFixed(2),
         total: total.toFixed(2),
-        deliveryMethod: "standard",
+        couponCode: couponCode || null,
+        deliveryMethod: shipping.deliveryMethod,
         shippingFullName: shipping.fullName,
         shippingPhone: shipping.phone,
         shippingLine1: shipping.line1,

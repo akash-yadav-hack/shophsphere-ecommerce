@@ -6,12 +6,20 @@ import { z } from "zod";
 import { db } from "@/db";
 import { orderStatusHistory, orders, returns } from "@/db/schema";
 import { auth } from "@/lib/auth";
+import { getReturnsForUser } from "@/lib/orders";
 
 const returnSchema = z.object({
   orderId: z.uuid(),
   type: z.enum(["cancel", "return"]),
   reason: z.string().trim().min(5).max(500),
 });
+
+export async function GET() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const items = await getReturnsForUser(session.user.id);
+  return NextResponse.json({ items });
+}
 
 export async function POST(request: Request) {
   const session = await auth.api.getSession({ headers: await headers() });

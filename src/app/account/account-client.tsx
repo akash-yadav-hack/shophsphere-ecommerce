@@ -27,17 +27,32 @@ type WishlistItem = {
   stock: number;
 };
 
+type Address = {
+  id: string;
+  fullName: string;
+  phone: string;
+  line1: string;
+  line2: string | null;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+  isDefault: boolean;
+};
+
 type Props = {
   user: { name: string | null; email: string; createdAt: string | null };
   summary: { orders: number; wishlist: number; returns: number };
   orders: AccountOrder[];
   wishlist: WishlistItem[];
+  addresses: Address[];
 };
 
 const tabs = [
   { id: "overview", label: "Overview" },
   { id: "orders", label: "Order History" },
   { id: "saved", label: "Saved Pieces" },
+  { id: "addresses", label: "Addresses" },
   { id: "settings", label: "Account Settings" },
 ] as const;
 
@@ -64,10 +79,26 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
-export function AccountClient({ user, summary, orders, wishlist }: Props) {
+const emptyAddress = {
+  fullName: "",
+  phone: "",
+  line1: "",
+  line2: "",
+  city: "",
+  state: "",
+  postalCode: "",
+  country: "India",
+  isDefault: false,
+};
+
+export function AccountClient({ user, summary, orders, wishlist, addresses: initialAddresses }: Props) {
   const [active, setActive] = useState<TabId>("overview");
   const { addItem } = useCart();
   const [addingId, setAddingId] = useState<string | null>(null);
+  const [addresses, setAddresses] = useState(initialAddresses);
+  const [addressForm, setAddressForm] = useState(emptyAddress);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [savingAddress, setSavingAddress] = useState(false);
 
   const recentOrders = useMemo(() => orders.slice(0, 3), [orders]);
   const savedPreview = useMemo(() => wishlist.slice(0, 3), [wishlist]);
@@ -93,6 +124,65 @@ export function AccountClient({ user, summary, orders, wishlist }: Props) {
     } finally {
       setAddingId(null);
     }
+  }
+
+  async function saveAddress(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingAddress(true);
+    try {
+      const url = editingId ? `/api/addresses/${editingId}` : "/api/addresses";
+      const method = editingId ? "PATCH" : "POST";
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(addressForm),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error ?? "Could not save address");
+      setAddresses((prev) => {
+        const next = editingId ? prev.map((a) => (a.id === editingId ? data.item : a)) : [data.item, ...prev];
+        if (data.item.isDefault) return next.map((a) => ({ ...a, isDefault: a.id === data.item.id }));
+        return next;
+      });
+      setAddressForm(emptyAddress);
+      setEditingId(null);
+      toast.success(editingId ? "Address updated" : "Address added");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not save address");
+    } finally {
+      setSavingAddress(false);
+    }
+  }
+
+  async function removeAddress(id: string) {
+    try {
+      const res = await fetch(`/api/addresses/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error();
+      setAddresses((prev) => prev.filter((a) => a.id !== id));
+      if (editingId === id) {
+        setEditingId(null);
+        setAddressForm(emptyAddress);
+      }
+      toast.success("Address removed");
+    } catch {
+      toast.error("Could not remove address");
+    }
+  }
+
+  function startEdit(address: Address) {
+    setEditingId(address.id);
+    setAddressForm({
+      fullName: address.fullName,
+      phone: address.phone,
+      line1: address.line1,
+      line2: address.line2 ?? "",
+      city: address.city,
+      state: address.state,
+      postalCode: address.postalCode,
+      country: address.country,
+      isDefault: address.isDefault,
+    });
+    setActive("addresses");
   }
 
   function OrderCard({ order }: { order: AccountOrder }) {
@@ -240,6 +330,58 @@ export function AccountClient({ user, summary, orders, wishlist }: Props) {
                 </Button>
               </div>
             )}
+          </section>
+        )}
+
+        {(active === "overview" || active === "addresses") && (
+          <section id="addresses">
+            <div className="mb-6 border-b border-[#E5E0D8] pb-5">
+              <p className="text-[11px] uppercase tracking-[0.12em] text-[#A68A64]">Address Book</p>
+              <h3 className="mt-3 font-heading text-3xl text-[#141414]">Saved Addresses</h3>
+            </div>
+            <div className="grid gap-8 xl:grid-cols-[1fr_1fr]">
+              <div className="space-y-4">
+                {addresses.length ? addresses.map((a) => (
+                  <div key={a.id} className="border border-[#E5E0D8] bg-white p-5">
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <p className="text-sm text-[#141414]">{a.fullName}</p>
+                        <p className="mt-1 text-sm text-[#6E6A65]">{a.line1}{a.line2 ? `, ${a.line2}` : ""}</p>
+                        <p className="text-sm text-[#6E6A65]">{a.city}, {a.state} {a.postalCode}</p>
+                        <p className="text-sm text-[#6E6A65]">{a.country} · {a.phone}</p>
+                      </div>
+                      {a.isDefault ? <span className="border border-[#A68A64]/40 px-2 py-1 text-[10px] uppercase tracking-[0.12em] text-[#A68A64]">Default</span> : null}
+                    </div>
+                    <div className="mt-4 flex gap-4">
+                      <button type="button" onClick={() => startEdit(a)} className="text-[11px] uppercase tracking-[0.12em] text-[#141414] underline decoration-[#A68A64]/40 underline-offset-4">Edit</button>
+                      <button type="button" onClick={() => void removeAddress(a.id)} className="text-[11px] uppercase tracking-[0.12em] text-[#6E6A65] hover:text-[#141414]">Remove</button>
+                    </div>
+                  </div>
+                )) : <div className="border border-[#E5E0D8] bg-white p-8 text-sm text-[#6E6A65]">No saved addresses yet.</div>}
+              </div>
+
+              <form onSubmit={saveAddress} className="border border-[#E5E0D8] bg-white p-6">
+                <p className="text-[11px] uppercase tracking-[0.12em] text-[#A68A64]">{editingId ? "Edit address" : "Add address"}</p>
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                  <input className="border-b border-[#141414]/20 bg-transparent py-2 text-sm outline-none focus:border-[#A68A64] sm:col-span-2" placeholder="Full name" value={addressForm.fullName} onChange={(e) => setAddressForm({ ...addressForm, fullName: e.target.value })} required />
+                  <input className="border-b border-[#141414]/20 bg-transparent py-2 text-sm outline-none focus:border-[#A68A64]" placeholder="Phone" value={addressForm.phone} onChange={(e) => setAddressForm({ ...addressForm, phone: e.target.value })} required />
+                  <input className="border-b border-[#141414]/20 bg-transparent py-2 text-sm outline-none focus:border-[#A68A64]" placeholder="Postal code" value={addressForm.postalCode} onChange={(e) => setAddressForm({ ...addressForm, postalCode: e.target.value })} required />
+                  <input className="border-b border-[#141414]/20 bg-transparent py-2 text-sm outline-none focus:border-[#A68A64] sm:col-span-2" placeholder="Address line 1" value={addressForm.line1} onChange={(e) => setAddressForm({ ...addressForm, line1: e.target.value })} required />
+                  <input className="border-b border-[#141414]/20 bg-transparent py-2 text-sm outline-none focus:border-[#A68A64] sm:col-span-2" placeholder="Address line 2 (optional)" value={addressForm.line2} onChange={(e) => setAddressForm({ ...addressForm, line2: e.target.value })} />
+                  <input className="border-b border-[#141414]/20 bg-transparent py-2 text-sm outline-none focus:border-[#A68A64]" placeholder="City" value={addressForm.city} onChange={(e) => setAddressForm({ ...addressForm, city: e.target.value })} required />
+                  <input className="border-b border-[#141414]/20 bg-transparent py-2 text-sm outline-none focus:border-[#A68A64]" placeholder="State" value={addressForm.state} onChange={(e) => setAddressForm({ ...addressForm, state: e.target.value })} required />
+                  <input className="border-b border-[#141414]/20 bg-transparent py-2 text-sm outline-none focus:border-[#A68A64] sm:col-span-2" placeholder="Country" value={addressForm.country} onChange={(e) => setAddressForm({ ...addressForm, country: e.target.value })} required />
+                </div>
+                <label className="mt-5 flex items-center gap-2 text-sm text-[#6E6A65]">
+                  <input type="checkbox" className="accent-[#A68A64]" checked={addressForm.isDefault} onChange={(e) => setAddressForm({ ...addressForm, isDefault: e.target.checked })} />
+                  Set as default address
+                </label>
+                <div className="mt-6 flex gap-3">
+                  <Button type="submit" disabled={savingAddress} className="rounded-none bg-[#141414] px-6 text-[#F8F6F2] hover:bg-[#141414]/90">{savingAddress ? "Saving..." : editingId ? "Update" : "Save Address"}</Button>
+                  {editingId ? <Button type="button" variant="outline" className="rounded-none border-[#E5E0D8]" onClick={() => { setEditingId(null); setAddressForm(emptyAddress); }}>Cancel</Button> : null}
+                </div>
+              </form>
+            </div>
           </section>
         )}
 
