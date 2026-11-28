@@ -99,10 +99,31 @@ export function AccountClient({ user, summary, orders, wishlist, addresses: init
   const [addressForm, setAddressForm] = useState(emptyAddress);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [savingAddress, setSavingAddress] = useState(false);
+  const [profileName, setProfileName] = useState(user.name ?? "");
+  const [savingProfile, setSavingProfile] = useState(false);
 
   const recentOrders = useMemo(() => orders.slice(0, 3), [orders]);
   const savedPreview = useMemo(() => wishlist.slice(0, 3), [wishlist]);
   const memberSince = formatDate(user.createdAt);
+
+  async function saveProfile(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingProfile(true);
+    try {
+      const res = await fetch("/api/account/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: profileName }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error ?? "Could not update profile");
+      toast.success("Profile updated");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not update profile");
+    } finally {
+      setSavingProfile(false);
+    }
+  }
 
   async function handleAddToBag(item: WishlistItem) {
     setAddingId(item.productId);
@@ -391,20 +412,25 @@ export function AccountClient({ user, summary, orders, wishlist, addresses: init
               <p className="text-[11px] uppercase tracking-[0.12em] text-[#A68A64]">Preferences</p>
               <h3 className="mt-3 font-heading text-3xl text-[#141414]">Account Settings</h3>
             </div>
-            <div className="border border-[#E5E0D8] bg-white p-8">
-              <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                  <p className="text-[11px] uppercase tracking-[0.12em] text-[#6E6A65]">Password</p>
-                  <p className="mt-3 max-w-md text-sm leading-relaxed text-[#6E6A65]">Keep your account secure with a refreshed password.</p>
-                </div>
-                <Button asChild className="rounded-none bg-[#141414] px-6 text-[#F8F6F2] hover:bg-[#141414]/90">
-                  <Link href="/forgot-password">Reset Password</Link>
-                </Button>
-              </div>
-              <div className="mt-8 border-t border-[#E5E0D8] pt-6">
+            <div className="grid gap-8 lg:grid-cols-2">
+              <form onSubmit={saveProfile} className="border border-[#E5E0D8] bg-white p-8">
                 <p className="text-[11px] uppercase tracking-[0.12em] text-[#6E6A65]">Profile</p>
-                <p className="mt-3 text-sm text-[#141414]">{user.name}</p>
-                <p className="mt-1 text-sm text-[#6E6A65]">{user.email}</p>
+                <div className="mt-5 space-y-4">
+                  <input className="w-full border-b border-[#141414]/20 bg-transparent py-2 text-sm outline-none focus:border-[#A68A64]" value={profileName} onChange={(e) => setProfileName(e.target.value)} placeholder="Full name" required minLength={2} />
+                  <input className="w-full border-b border-[#E5E0D8] bg-transparent py-2 text-sm text-[#6E6A65] outline-none" value={user.email} disabled />
+                </div>
+                <Button type="submit" disabled={savingProfile} className="mt-6 rounded-none bg-[#141414] px-6 text-[#F8F6F2] hover:bg-[#141414]/90">{savingProfile ? "Saving..." : "Save Profile"}</Button>
+              </form>
+              <div className="border border-[#E5E0D8] bg-white p-8">
+                <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+                  <div>
+                    <p className="text-[11px] uppercase tracking-[0.12em] text-[#6E6A65]">Password</p>
+                    <p className="mt-3 max-w-md text-sm leading-relaxed text-[#6E6A65]">Password changes use Better Auth’s secure reset flow. We’ll email you a reset link.</p>
+                  </div>
+                  <Button asChild className="rounded-none bg-[#141414] px-6 text-[#F8F6F2] hover:bg-[#141414]/90">
+                    <Link href="/forgot-password">Reset Password</Link>
+                  </Button>
+                </div>
               </div>
             </div>
           </section>

@@ -1,1 +1,2 @@
-export { GET } from "../../addresses/route";
+export { GET, POST } from "../../addresses/route";
+

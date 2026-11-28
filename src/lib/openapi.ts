@@ -254,8 +254,17 @@ export const openApiSpec = {
       patch: { tags: ["Account"], summary: "Update saved address", security: [{ cookieAuth: [] }], parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Updated" }, "401": { description: "Unauthorized" }, "404": { description: "Not found" } } },
       delete: { tags: ["Account"], summary: "Delete saved address", security: [{ cookieAuth: [] }], parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Deleted" }, "401": { description: "Unauthorized" }, "404": { description: "Not found" } } },
     },
+    "/api/account/profile": {
+      get: { tags: ["Account"], summary: "Read profile", security: [{ cookieAuth: [] }], responses: { "200": { description: "Profile" }, "401": { description: "Unauthorized" } } },
+      patch: { tags: ["Account"], summary: "Update profile", security: [{ cookieAuth: [] }], responses: { "200": { description: "Profile updated" }, "400": { description: "Invalid input" }, "401": { description: "Unauthorized" } } },
+    },
     "/api/account/addresses": {
-      get: { tags: ["Account"], summary: "List saved addresses for checkout", security: [{ cookieAuth: [] }], responses: { "200": { description: "Addresses" }, "401": { description: "Unauthorized" } } },
+      get: { tags: ["Account"], summary: "List saved addresses", security: [{ cookieAuth: [] }], responses: { "200": { description: "Addresses" }, "401": { description: "Unauthorized" } } },
+      post: { tags: ["Account"], summary: "Create saved address", security: [{ cookieAuth: [] }], responses: { "201": { description: "Created" }, "400": { description: "Invalid input" }, "401": { description: "Unauthorized" } } },
+    },
+    "/api/account/addresses/{id}": {
+      patch: { tags: ["Account"], summary: "Update saved address", security: [{ cookieAuth: [] }], parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Updated" }, "401": { description: "Unauthorized" }, "404": { description: "Not found" } } },
+      delete: { tags: ["Account"], summary: "Delete saved address", security: [{ cookieAuth: [] }], parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Deleted" }, "401": { description: "Unauthorized" }, "404": { description: "Not found" } } },
     },
     "/api/returns": {
       get: { tags: ["Returns"], summary: "List return/cancel requests", security: [{ cookieAuth: [] }], responses: { "200": { description: "Requests" }, "401": { description: "Unauthorized" } } },
