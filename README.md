@@ -148,6 +148,7 @@ The full, always-current contract lives in **Swagger UI at `/api-docs`** and in 
 | `/api/orders`, `/api/orders/checkout` | GET, POST | Order history and mock checkout |
 | `/api/orders/{id}`, `/api/orders/{id}/tracking`, `/api/orders/{id}/cancel` | GET, POST, PATCH | Owner-only order detail, tracking, cancellation |
 | `/api/returns` | GET, POST | Return/cancel requests |
+| `/api/products` | GET | Public list of all products, including the `id` used by wishlist/cart |
 | `/api/products/{slug}/reviews` | POST | Authenticated review with optional image |
 | `/api/openapi` | GET | OpenAPI JSON |
 

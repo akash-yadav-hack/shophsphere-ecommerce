@@ -57,6 +57,18 @@ export async function getOfferProducts(limit = 4) {
   return getProducts(eq(products.isOffer, true), limit);
 }
 
+export async function getAllProducts() {
+  return db
+    .select(cardSelection)
+    .from(products)
+    .innerJoin(categories, eq(products.categoryId, categories.id))
+    .leftJoin(
+      productImages,
+      and(eq(productImages.productId, products.id), eq(productImages.sortOrder, 0)),
+    )
+    .orderBy(desc(products.createdAt));
+}
+
 export async function getCategories() {
   return db
     .select({

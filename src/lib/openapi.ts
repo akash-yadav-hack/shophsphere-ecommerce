@@ -63,6 +63,7 @@ export const openApiSpec = {
     { name: "Cart", description: "Signed-in DB cart; guest cart uses localStorage and /api/cart/sync on sign-in" },
     { name: "Wishlist", description: "Signed-in user wishlist" },
     { name: "Orders", description: "Mock checkout, order history/detail, tracking, cancellation" },
+    { name: "Products", description: "Public product catalog" },
     { name: "Returns", description: "Cancellation and return requests" },
     { name: "Reviews", description: "Product reviews" },
     { name: "System", description: "Documentation/system endpoints" },
@@ -80,6 +81,22 @@ export const openApiSpec = {
       Error: errorSchema,
       Address: addressSchema,
       AddressInput: { type: "object", required: ["fullName", "phone", "line1", "city", "state", "postalCode", "country"], properties: addressProps },
+      Product: {
+        type: "object",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          name: { type: "string" },
+          slug: { type: "string" },
+          price: { type: "string" },
+          compareAtPrice: { type: "string", nullable: true },
+          isOffer: { type: "boolean" },
+          offerLabel: { type: "string", nullable: true },
+          imageUrl: { type: "string", nullable: true },
+          categorySlug: { type: "string" },
+          categoryName: { type: "string" },
+          stock: { type: "integer" },
+        },
+      },
       CheckoutInput: checkoutBody,
       CartAddInput: {
         type: "object",
@@ -289,6 +306,17 @@ export const openApiSpec = {
         tags: ["Returns"], summary: "Create return/cancel request", security: [{ cookieAuth: [] }],
         requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/ReturnInput" } } } },
         responses: { "201": { description: "Request created" }, "400": { description: "Invalid input, duplicate, or ineligible order" }, "401": { description: "Unauthorized" }, "404": { description: "Order not found" } },
+      },
+    },
+
+    "/api/products": {
+      get: {
+        tags: ["Products"],
+        summary: "List all products (public)",
+        description: "Returns every product with its id, slug, price, image and category. Use an id with the wishlist and cart APIs.",
+        responses: {
+          "200": { description: "Products", content: { "application/json": { schema: { type: "object", properties: { items: { type: "array", items: { $ref: "#/components/schemas/Product" } } } } } } },
+        },
       },
     },
 
