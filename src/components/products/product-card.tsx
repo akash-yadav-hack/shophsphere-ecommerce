@@ -13,6 +13,13 @@ import { formatPrice } from "@/lib/format";
 import type { ProductCardData } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
+const quickSizes = ["S", "M", "L", "XL"] as const;
+const colorSwatches = [
+  { name: "Olive", hex: "#5C6449" },
+  { name: "Navy", hex: "#1E2A38" },
+  { name: "Sand", hex: "#D6C7B2" },
+] as const;
+
 export function ProductCard({ product, dark = false }: { product: ProductCardData; dark?: boolean }) {
   const router = useRouter();
   const { addItem } = useCart();
@@ -20,6 +27,7 @@ export function ProductCard({ product, dark = false }: { product: ProductCardDat
   const [wishActive, setWishActive] = useState(false);
   const [wishLoading, setWishLoading] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [selectedColor, setSelectedColor] = useState<string>(colorSwatches[0].name);
 
   async function toggleWishlist(e: React.MouseEvent) {
     e.preventDefault();
@@ -46,7 +54,7 @@ export function ProductCard({ product, dark = false }: { product: ProductCardDat
     }
   }
 
-  async function quickAdd(e: React.MouseEvent) {
+  async function quickAdd(e: React.MouseEvent, size?: string) {
     e.preventDefault();
     e.stopPropagation();
     if (adding) return;
@@ -63,11 +71,11 @@ export function ProductCard({ product, dark = false }: { product: ProductCardDat
         price: Number(product.price),
         imageUrl: product.imageUrl,
         variantId: null,
-        variantLabel: null,
+        variantLabel: size ? `${size} / ${selectedColor}` : null,
         stock: Math.max(1, product.stock),
         quantity: 1,
       });
-      toast.success("Added to bag");
+      toast.success(size ? `Added size ${size} to bag` : "Added to bag");
     } catch {
       toast.error("Could not add to bag");
     } finally {
@@ -94,39 +102,88 @@ export function ProductCard({ product, dark = false }: { product: ProductCardDat
             onClick={toggleWishlist}
             aria-label={wishActive ? "Remove from wishlist" : "Add to wishlist"}
             className={cn(
-              "absolute right-3 top-3 flex h-9 w-9 items-center justify-center border transition-colors",
-              dark ? "border-white/20 bg-[#141414]/60 text-[#F8F6F2] hover:bg-[#141414]" : "border-[#E5E0D8]/80 bg-[#F8F6F2]/85 text-[#141414] hover:border-[#141414]",
+              "absolute right-3 top-3 flex h-8 w-8 items-center justify-center border transition-all duration-200",
+              wishActive
+                ? "border-[#A68A64]/60 bg-[#FAF8F5] text-[#A68A64]"
+                : dark
+                  ? "border-white/20 bg-[#141414]/60 text-[#F8F6F2] hover:bg-[#141414]"
+                  : "border-[#E5E0D8]/80 bg-[#FAF8F5]/85 text-[#141414] hover:border-[#A68A64] hover:text-[#A68A64]",
             )}
           >
-            <Heart className={cn("h-4 w-4", wishActive && "fill-current text-[#A68A64]")} strokeWidth={1.5} />
+            <Heart className={cn("h-3.5 w-3.5 transition-transform duration-200", wishActive && "scale-105 fill-[#A68A64] text-[#A68A64]")} strokeWidth={1.5} />
           </button>
 
-          <button
-            type="button"
-            onClick={quickAdd}
-            disabled={adding}
+          <div
             className={cn(
-              "absolute inset-x-0 bottom-0 translate-y-full px-4 py-3 text-[10px] uppercase tracking-[0.14em] transition-transform duration-300 group-hover:translate-y-0 focus-visible:translate-y-0",
-              dark ? "bg-[#F8F6F2]/92 text-[#141414]" : "bg-[#141414]/92 text-[#F8F6F2]",
+              "absolute inset-x-0 bottom-0 translate-y-full border-t px-3.5 py-2.5 backdrop-blur-md transition-transform duration-300 group-hover:translate-y-0 group-focus-within:translate-y-0",
+              dark ? "border-white/15 bg-[#141414]/75 text-[#F8F6F2]" : "border-[#E5E0D8]/70 bg-[#FAF8F5]/80 text-[#141414]",
               adding && "opacity-70",
             )}
           >
-            {adding ? "Adding..." : "Quick Add"}
-          </button>
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={(e) => quickAdd(e)}
+                disabled={adding}
+                className="text-[10px] font-medium uppercase tracking-[0.14em] transition-colors hover:text-[#A68A64]"
+              >
+                {adding ? "Adding..." : "Quick Add"}
+              </button>
+              <div className="flex items-center gap-2">
+                {quickSizes.map((size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    disabled={adding}
+                    onClick={(e) => quickAdd(e, size)}
+                    className="px-1 py-0.5 text-[10px] uppercase tracking-[0.1em] opacity-80 transition-all hover:opacity-100 hover:underline hover:decoration-[#A68A64] hover:underline-offset-4"
+                  >
+                    {size}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div className="space-y-2 pt-4">
+        <div className="space-y-1.5 pt-3.5">
           <p className="text-[10px] uppercase tracking-[0.14em] text-[#A68A64]">
             {product.isOffer ? "New Season" : product.categoryName}
           </p>
-          <h3 className={cn("line-clamp-1 font-heading text-lg leading-tight", dark ? "text-[#F8F6F2]" : "text-[#141414]")}>{product.name}</h3>
-          <div className="flex items-center gap-2 pt-0.5">
-            <span className={cn("text-sm", dark ? "text-[#F8F6F2]" : "text-[#141414]")}>{formatPrice(product.price)}</span>
-            {product.compareAtPrice ? (
-              <span className={cn("text-sm line-through", dark ? "text-[#F8F6F2]/45" : "text-[#6E6A65]")}>
-                {formatPrice(product.compareAtPrice)}
-              </span>
-            ) : null}
+          <h3 className={cn("line-clamp-1 font-heading text-base leading-tight sm:text-lg", dark ? "text-[#F8F6F2]" : "text-[#141414]")}>{product.name}</h3>
+          <div className="flex items-center justify-between gap-2 pt-0.5">
+            <div className="flex items-center gap-2">
+              <span className={cn("text-sm", dark ? "text-[#F8F6F2]" : "text-[#141414]")}>{formatPrice(product.price)}</span>
+              {product.compareAtPrice ? (
+                <span className={cn("text-sm line-through", dark ? "text-[#F8F6F2]/45" : "text-[#6E6A65]")}>
+                  {formatPrice(product.compareAtPrice)}
+                </span>
+              ) : null}
+            </div>
+            <div className="flex items-center gap-1.5" role="group" aria-label="Color options">
+              {colorSwatches.map((swatch) => {
+                const active = selectedColor === swatch.name;
+                return (
+                  <button
+                    key={swatch.name}
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setSelectedColor(swatch.name);
+                    }}
+                    title={swatch.name}
+                    aria-label={`Select ${swatch.name}`}
+                    aria-pressed={active}
+                    className={cn(
+                      "h-2 w-2 rounded-full transition-transform",
+                      active ? "scale-125 ring-1 ring-[#A68A64] ring-offset-1 ring-offset-[#FAF8F5]" : "opacity-75 hover:opacity-100",
+                    )}
+                    style={{ backgroundColor: swatch.hex }}
+                  />
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
