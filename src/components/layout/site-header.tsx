@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { ChevronDown, Heart, Search, ShoppingBag, User } from "lucide-react";
 
 import { BrandMark } from "@/components/layout/brand";
 import { useCart } from "@/components/cart/cart-store";
@@ -237,19 +238,46 @@ export function SiteHeader() {
   const pathname = usePathname();
   const { data: session, isPending } = authClient.useSession();
   const { itemCount, isReady } = useCart();
+  const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<MenuKey | null>(null);
-  const [wishlistHasItems, setWishlistHasItems] = useState(false);
+  const [wishlistCount, setWishlistCount] = useState(0);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!session?.user) return;
+    const handleScroll = () => setScrolled(window.scrollY > 24);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (accountRef.current && !accountRef.current.contains(e.target as Node)) {
+        setAccountOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    setAccountOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!session?.user) {
+      setWishlistCount(0);
+      return;
+    }
     let cancelled = false;
     (async () => {
       try {
         const res = await fetch("/api/wishlist", { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
-        if (!cancelled) setWishlistHasItems((data.items ?? []).length > 0);
+        if (!cancelled) setWishlistCount((data.items ?? []).length);
       } catch {
         // ignore
       }
@@ -259,20 +287,28 @@ export function SiteHeader() {
     };
   }, [session?.user, pathname]);
 
-  const showWishlistDot = Boolean(session?.user) && wishlistHasItems;
-
   async function handleSignOut() {
-    setWishlistHasItems(false);
+    setAccountOpen(false);
+    setWishlistCount(0);
     await authClient.signOut();
     router.push("/");
     router.refresh();
   }
 
-  const cartLabel = isReady && itemCount > 0 ? String(itemCount).padStart(2, "0") : "00";
+  const bagCount = isReady ? itemCount : 0;
 
   return (
-    <header data-site-header className="sticky top-0 z-50 border-b border-[#E5E0D8] bg-[#F8F6F2]/95 backdrop-blur-md" onMouseLeave={() => setOpenMenu(null)}>
-      <div className="mx-auto grid h-[76px] max-w-7xl grid-cols-[auto_1fr_auto] items-center px-6">
+    <header
+      data-site-header
+      onMouseLeave={() => setOpenMenu(null)}
+      className={cn(
+        "sticky top-0 z-50 w-full border-b border-stone-900/10 transition-all duration-300",
+        scrolled
+          ? "h-16 bg-[#FAF8F5]/85 backdrop-blur-md shadow-[0_2px_20px_rgba(0,0,0,0.03)]"
+          : "h-20 bg-[#FAF8F5]",
+      )}
+    >
+      <div className="mx-auto grid h-full max-w-[1440px] grid-cols-[auto_1fr_auto] items-center px-6 lg:px-12">
         <div className="flex items-center gap-3">
           <Sheet>
             <SheetTrigger asChild>
@@ -310,34 +346,69 @@ export function SiteHeader() {
           </Suspense>
         </div>
 
-        <div className="flex items-center justify-end gap-2 sm:gap-3">
-          <button type="button" onClick={() => setSearchOpen((v) => !v)} aria-label="Search" className="inline-flex h-9 w-9 items-center justify-center text-[#141414] transition hover:text-[#A68A64]">
-            <IconSearch className="h-[18px] w-[18px]" />
+        <div className="flex items-center justify-end gap-5 sm:gap-6">
+          <button type="button" onClick={() => setSearchOpen((v) => !v)} aria-label="Search" className="text-stone-700 transition-colors hover:text-stone-950">
+            <Search className="h-[18px] w-[18px]" strokeWidth={1.5} />
           </button>
 
-          <Link href="/wishlist" aria-label="Wishlist" className="relative inline-flex h-9 w-9 items-center justify-center text-[#141414] transition hover:text-[#A68A64]">
-            <IconHeart className="h-[18px] w-[18px]" />
-            {showWishlistDot ? <span className="absolute right-1.5 top-2 h-[5px] w-[5px] rounded-full bg-[#A68A64]" /> : null}
+          <Link href="/wishlist" aria-label="Wishlist" className="relative text-stone-700 transition-colors hover:text-stone-950">
+            <Heart className="h-[18px] w-[18px]" strokeWidth={1.5} />
+            {wishlistCount > 0 ? (
+              <span className="absolute -right-2 -top-1.5 flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-[#A68A64] px-1 text-[10px] font-medium tabular-nums text-[#FAF8F5] ring-2 ring-[#FAF8F5]">
+                {wishlistCount}
+              </span>
+            ) : null}
           </Link>
 
-          <Link href="/cart" aria-label="Cart" className="inline-flex h-9 items-center gap-1.5 px-1 text-[#141414] transition hover:text-[#A68A64]">
-            <IconBag className="h-[18px] w-[18px]" />
-            <span className="font-heading text-[12px] leading-none text-[#141414]">{cartLabel}</span>
+          <Link href="/cart" aria-label="Shopping Bag" className="relative flex items-center gap-1.5 text-stone-800 transition-transform hover:text-stone-950 active:scale-95">
+            <div className="relative">
+              <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.5} />
+              {bagCount > 0 ? (
+                <span className="absolute -right-2 -top-1.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-stone-900 px-1 text-[10px] font-semibold tabular-nums text-[#FAF8F5] ring-2 ring-[#FAF8F5]">
+                  {bagCount}
+                </span>
+              ) : null}
+            </div>
           </Link>
 
-          <span className="mx-1 hidden h-4 w-px bg-[#E5E0D8] sm:block" />
+          <div className="hidden h-4 w-[1px] bg-stone-300 sm:block" />
 
           {isPending ? (
             <div className="hidden h-4 w-24 animate-pulse bg-[#E5E0D8]/40 sm:block" />
           ) : session?.user ? (
-            <div className="hidden items-center gap-3 sm:flex">
-              <Link href="/account" className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-[#141414] hover:text-[#A68A64]">
-                <IconUser className="h-[18px] w-[18px]" />
+            <div ref={accountRef} className="relative hidden sm:block">
+              <button
+                type="button"
+                onClick={() => setAccountOpen((open) => !open)}
+                aria-expanded={accountOpen}
+                className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-stone-800 transition-colors hover:text-stone-950"
+              >
+                <User className="h-4 w-4 text-stone-600" strokeWidth={1.5} />
                 <span>{(session.user.name?.split(" ")[0] ?? "Account").toUpperCase()}</span>
-              </Link>
-              <button onClick={handleSignOut} className="text-[10px] uppercase tracking-[0.14em] text-[#141414]/60 transition hover:text-[#141414]">
-                Sign Out
+                <ChevronDown className={cn("h-3 w-3 text-stone-500 transition-transform duration-200", accountOpen && "rotate-180")} />
               </button>
+
+              {accountOpen ? (
+                <div className="absolute right-0 mt-3 w-44 border border-stone-200 bg-[#FAF8F5] py-2 text-[11px] uppercase tracking-[0.14em] shadow-lg">
+                  <Link href="/orders" className="block px-4 py-2.5 text-stone-700 hover:bg-stone-100 hover:text-stone-950">
+                    My Orders
+                  </Link>
+                  <Link href="/wishlist" className="block px-4 py-2.5 text-stone-700 hover:bg-stone-100 hover:text-stone-950">
+                    Saved Pieces
+                  </Link>
+                  <Link href="/account" className="block px-4 py-2.5 text-stone-700 hover:bg-stone-100 hover:text-stone-950">
+                    Account
+                  </Link>
+                  <div className="my-1 border-t border-stone-200" />
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="w-full px-4 py-2.5 text-left text-stone-500 transition-colors hover:bg-stone-100 hover:text-red-700"
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              ) : null}
             </div>
           ) : (
             <div className="hidden items-center gap-4 sm:flex">
