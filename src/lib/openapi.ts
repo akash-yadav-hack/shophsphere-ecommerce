@@ -55,7 +55,6 @@ export const openApiSpec = {
   },
   servers: [
     { url: "/", description: "Current host (recommended for Swagger UI)" },
-    { url: "http://localhost:3000", description: "Local development" },
   ],
   tags: [
     { name: "Auth", description: "Better Auth catch-all endpoints" },

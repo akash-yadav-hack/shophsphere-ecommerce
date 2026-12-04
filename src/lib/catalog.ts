@@ -47,7 +47,7 @@ async function getProducts(whereClause: ReturnType<typeof eq> | ReturnType<typeo
       .orderBy(desc(products.createdAt))
       .limit(limit);
   } catch (error) {
-    console.error("getProducts failed:", error);
+    console.error("[catalog] getProducts failed. Check DATABASE_URL/DB connectivity and that migrations+seed were run.", error);
     return [];
   }
 }
@@ -77,7 +77,7 @@ export async function getAllProducts() {
         )
         .orderBy(desc(products.createdAt));
   } catch (error) {
-    console.error("getAllProducts failed:", error);
+    console.error("[catalog] getAllProducts failed. Check DATABASE_URL/DB connectivity and that migrations+seed were run.", error);
     return [];
   }
 }
@@ -96,7 +96,7 @@ export async function getCategories() {
         .from(categories)
         .orderBy(categories.name);
   } catch (error) {
-    console.error("getCategories failed:", error);
+    console.error("[catalog] getCategories failed. Check DATABASE_URL/DB connectivity and that migrations+seed were run.", error);
     return [];
   }
 }
@@ -104,21 +104,21 @@ export async function getCategories() {
 export async function getCategoryBySlug(slug: string) {
   try {
     await connection();
-      const [category] = await db
-        .select({
-          id: categories.id,
-          name: categories.name,
-          slug: categories.slug,
-          description: categories.description,
-          imageUrl: categories.imageUrl,
-        })
-        .from(categories)
-        .where(eq(categories.slug, slug))
-        .limit(1);
-      return await category ?? null;
+    const [category] = await db
+      .select({
+        id: categories.id,
+        name: categories.name,
+        slug: categories.slug,
+        description: categories.description,
+        imageUrl: categories.imageUrl,
+      })
+      .from(categories)
+      .where(eq(categories.slug, slug))
+      .limit(1);
+    return category ?? null;
   } catch (error) {
-    console.error("getCategoryBySlug failed:", error);
-    return null;
+    console.error("[catalog] getCategoryBySlug failed. Check DATABASE_URL/DB connectivity and that migrations+seed were run.", { slug, error });
+    throw new Error("Category lookup failed because the database is unavailable. Verify DATABASE_URL and run migrations/seed on the production database.");
   }
 }
 
@@ -136,7 +136,7 @@ export async function getProductsByCategorySlug(slug: string) {
         .where(eq(categories.slug, slug))
         .orderBy(desc(products.createdAt));
   } catch (error) {
-    console.error("getProductsByCategorySlug failed:", error);
+    console.error("[catalog] getProductsByCategorySlug failed. Check DATABASE_URL/DB connectivity and that migrations+seed were run.", { slug, error });
     return [];
   }
 }
@@ -182,7 +182,7 @@ export async function getFilteredProducts(filters: ProductFilters) {
         .where(conditions.length ? and(...conditions) : undefined)
         .orderBy(orderBy);
   } catch (error) {
-    console.error("getFilteredProducts failed:", error);
+    console.error("[catalog] getFilteredProducts failed. Check DATABASE_URL/DB connectivity and that migrations+seed were run.", { filters, error });
     return [];
   }
 }
@@ -190,48 +190,48 @@ export async function getFilteredProducts(filters: ProductFilters) {
 export async function getProductBySlug(slug: string) {
   try {
     await connection();
-      const [product] = await db
-        .select({
-          id: products.id,
-          name: products.name,
-          slug: products.slug,
-          description: products.description,
-          price: products.price,
-          compareAtPrice: products.compareAtPrice,
-          stock: products.stock,
-          isOffer: products.isOffer,
-          offerLabel: products.offerLabel,
-          categoryName: categories.name,
-          categorySlug: categories.slug,
-        })
-        .from(products)
-        .innerJoin(categories, eq(products.categoryId, categories.id))
-        .where(eq(products.slug, slug))
-        .limit(1);
-    
-      if (!product) return null;
-    
-      const [images, variants, reviews] = await Promise.all([
-        db
-          .select({ id: productImages.id, url: productImages.url, alt: productImages.alt })
-          .from(productImages)
-          .where(eq(productImages.productId, product.id))
-          .orderBy(asc(productImages.sortOrder)),
-        db
-          .select({ id: productVariantsTable.id, name: productVariantsTable.name, value: productVariantsTable.value, stock: productVariantsTable.stock })
-          .from(productVariantsTable)
-          .where(eq(productVariantsTable.productId, product.id)),
-        db
-          .select({ id: productReviews.id, rating: productReviews.rating, comment: productReviews.comment, imageUrl: productReviews.imageUrl, createdAt: productReviews.createdAt, userName: user.name })
-          .from(productReviews)
-          .innerJoin(user, eq(productReviews.userId, user.id))
-          .where(eq(productReviews.productId, product.id))
-          .orderBy(desc(productReviews.createdAt)),
-      ]);
-    
-      return await { ...product, images, variants, reviews };
+    const [product] = await db
+      .select({
+        id: products.id,
+        name: products.name,
+        slug: products.slug,
+        description: products.description,
+        price: products.price,
+        compareAtPrice: products.compareAtPrice,
+        stock: products.stock,
+        isOffer: products.isOffer,
+        offerLabel: products.offerLabel,
+        categoryName: categories.name,
+        categorySlug: categories.slug,
+      })
+      .from(products)
+      .innerJoin(categories, eq(products.categoryId, categories.id))
+      .where(eq(products.slug, slug))
+      .limit(1);
+
+    if (!product) return null;
+
+    const [images, variants, reviews] = await Promise.all([
+      db
+        .select({ id: productImages.id, url: productImages.url, alt: productImages.alt })
+        .from(productImages)
+        .where(eq(productImages.productId, product.id))
+        .orderBy(asc(productImages.sortOrder)),
+      db
+        .select({ id: productVariantsTable.id, name: productVariantsTable.name, value: productVariantsTable.value, stock: productVariantsTable.stock })
+        .from(productVariantsTable)
+        .where(eq(productVariantsTable.productId, product.id)),
+      db
+        .select({ id: productReviews.id, rating: productReviews.rating, comment: productReviews.comment, imageUrl: productReviews.imageUrl, createdAt: productReviews.createdAt, userName: user.name })
+        .from(productReviews)
+        .innerJoin(user, eq(productReviews.userId, user.id))
+        .where(eq(productReviews.productId, product.id))
+        .orderBy(desc(productReviews.createdAt)),
+    ]);
+
+    return { ...product, images, variants, reviews };
   } catch (error) {
-    console.error("getProductBySlug failed:", error);
-    return null;
+    console.error("[catalog] getProductBySlug failed. Check DATABASE_URL/DB connectivity and that migrations+seed were run.", { slug, error });
+    throw new Error("Product lookup failed because the database is unavailable. Verify DATABASE_URL and run migrations/seed on the production database.");
   }
 }

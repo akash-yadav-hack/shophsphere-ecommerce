@@ -19,7 +19,19 @@ export function ProductSection({
   href?: string;
   dark?: boolean;
 }) {
-  if (!products.length) return null;
+  if (!products.length) {
+    return (
+      <section className={cn("border-t border-[#E5E0D8]", dark ? "bg-[#141414] text-[#F8F6F2]" : "bg-[#F8F6F2] text-[#141414]")}>
+        <div className="mx-auto max-w-[1600px] px-6 py-16 lg:px-10 lg:py-20">
+          <p className={cn("text-[11px] uppercase tracking-[0.12em]", "text-[#A68A64]")}>{eyebrow}</p>
+          <h2 className="mt-3 font-heading text-4xl font-medium leading-[1.05] tracking-tight sm:text-5xl">{title}</h2>
+          <p className={cn("mt-4 text-sm leading-relaxed sm:text-base", dark ? "text-[#F8F6F2]/70" : "text-[#6E6A65]")}>
+            Products are unavailable right now. If this is a deployed environment, verify <code>DATABASE_URL</code>, run migrations/seed, and check server logs for <code>[catalog]</code> errors.
+          </p>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className={cn("border-t border-[#E5E0D8]", dark ? "bg-[#141414] text-[#F8F6F2]" : "bg-[#F8F6F2] text-[#141414]")}>
       <div className="mx-auto max-w-[1600px] px-6 py-16 lg:px-10 lg:py-20">
