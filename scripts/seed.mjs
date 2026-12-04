@@ -46,36 +46,69 @@ const productsByCategory = {
 };
 
 function variantsFor(type) {
-  if (type === "shoe") return ["UK 6", "UK 7", "UK 8", "UK 9"].map(v => ({ name: "Size", value: v, stock: 5 }));
+  if (type === "shoe") return ["UK 6", "UK 7", "UK 8", "UK 9"].map((v) => ({ name: "Size", value: v, stock: 5 }));
   if (type === "one-size") return [{ name: "Size", value: "One Size", stock: 20 }];
-  return ["S", "M", "L", "XL"].map(v => ({ name: "Size", value: v, stock: 8 }));
+  return ["S", "M", "L", "XL"].map((v) => ({ name: "Size", value: v, stock: 8 }));
 }
 
 try {
-  console.log("Seeding...");
-  await sql`DELETE FROM product_reviews`;
-  await sql`DELETE FROM product_variants`;
-  await sql`DELETE FROM product_images`;
-  await sql`DELETE FROM products`;
-  await sql`DELETE FROM categories`;
-  // clean seed user if exists
-  await sql`DELETE FROM "user" WHERE email = ${"seed.reviewer@example.com"}`;
+  console.log("Seeding (idempotent upsert; preserves existing orders/products)...");
+  const [seedUser] = await sql`
+    INSERT INTO "user" (id, name, email, email_verified)
+    VALUES (${crypto.randomUUID()}, ${"Seed Reviewer"}, ${"seed.reviewer@example.com"}, ${true})
+    ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name
+    RETURNING id`;
 
-  const [seedUser] = await sql`INSERT INTO "user" (id,name,email,email_verified) VALUES (${crypto.randomUUID()}, ${"Seed Reviewer"}, ${"seed.reviewer@example.com"}, ${true}) RETURNING id`;
-
+  let upsertedProducts = 0;
   for (const c of categories) {
-    const [cat] = await sql`INSERT INTO categories (name,slug,description,image_url) VALUES (${c.name},${c.slug},${c.description},${c.imageUrl}) RETURNING id,slug`;
+    const [cat] = await sql`
+      INSERT INTO categories (name, slug, description, image_url)
+      VALUES (${c.name}, ${c.slug}, ${c.description}, ${c.imageUrl})
+      ON CONFLICT (slug) DO UPDATE
+      SET name = EXCLUDED.name,
+          description = EXCLUDED.description,
+          image_url = EXCLUDED.image_url,
+          updated_at = now()
+      RETURNING id, slug`;
+
     const list = productsByCategory[cat.slug] || [];
     for (let i = 0; i < list.length; i++) {
       const p = list[i];
-      const [prod] = await sql`INSERT INTO products (category_id,name,slug,description,price,compare_at_price,stock,is_featured,is_trending,is_offer,offer_label)
-        VALUES (${cat.id},${p.name},${p.slug},${p.description},${p.price},${p.compareAtPrice},${p.stock},${p.isFeatured},${p.isTrending},${p.isOffer},${p.offerLabel}) RETURNING id,name`;
-      await sql`INSERT INTO product_images (product_id,url,alt,sort_order) VALUES (${prod.id},${p.image},${p.name},0)`;
+      const [prod] = await sql`
+        INSERT INTO products (category_id, name, slug, description, price, compare_at_price, stock, is_featured, is_trending, is_offer, offer_label)
+        VALUES (${cat.id}, ${p.name}, ${p.slug}, ${p.description}, ${p.price}, ${p.compareAtPrice}, ${p.stock}, ${p.isFeatured}, ${p.isTrending}, ${p.isOffer}, ${p.offerLabel})
+        ON CONFLICT (slug) DO UPDATE
+        SET category_id = EXCLUDED.category_id,
+            name = EXCLUDED.name,
+            description = EXCLUDED.description,
+            price = EXCLUDED.price,
+            compare_at_price = EXCLUDED.compare_at_price,
+            stock = EXCLUDED.stock,
+            is_featured = EXCLUDED.is_featured,
+            is_trending = EXCLUDED.is_trending,
+            is_offer = EXCLUDED.is_offer,
+            offer_label = EXCLUDED.offer_label,
+            updated_at = now()
+        RETURNING id, name`;
+      upsertedProducts++;
+
+      // Replace images/variants for this product so seed data stays correct without deleting products referenced by orders.
+      await sql`DELETE FROM product_images WHERE product_id = ${prod.id}`;
+      await sql`INSERT INTO product_images (product_id, url, alt, sort_order) VALUES (${prod.id}, ${p.image}, ${p.name}, 0)`;
+
+      await sql`DELETE FROM product_variants WHERE product_id = ${prod.id}`;
       for (const v of variantsFor(p.variantType)) {
-        await sql`INSERT INTO product_variants (product_id,name,value,price_delta,stock) VALUES (${prod.id},${v.name},${v.value},${"0.00"},${v.stock})`;
+        await sql`INSERT INTO product_variants (product_id, name, value, price_delta, stock)
+          VALUES (${prod.id}, ${v.name}, ${v.value}, ${"0.00"}, ${v.stock})`;
       }
+
       if (i % 2 === 0) {
-        await sql`INSERT INTO product_reviews (product_id,user_id,rating,comment) VALUES (${prod.id},${seedUser.id},${5 - (i % 3)},${`Great quality and value for ${prod.name}.`})`;
+        const [existingReview] = await sql`
+          SELECT id FROM product_reviews WHERE product_id = ${prod.id} AND user_id = ${seedUser.id} LIMIT 1`;
+        if (!existingReview) {
+          await sql`INSERT INTO product_reviews (product_id, user_id, rating, comment)
+            VALUES (${prod.id}, ${seedUser.id}, ${5 - (i % 3)}, ${`Great quality and value for ${prod.name}.`})`;
+        }
       }
     }
   }
@@ -86,8 +119,11 @@ try {
       (SELECT count(*)::int FROM products) AS products,
       (SELECT count(*)::int FROM product_images) AS product_images,
       (SELECT count(*)::int FROM product_variants) AS product_variants,
-      (SELECT count(*)::int FROM product_reviews) AS product_reviews`;
-  console.log("Seed complete:", counts[0]);
+      (SELECT count(*)::int FROM product_reviews) AS product_reviews,
+      (SELECT count(*)::int FROM orders) AS orders,
+      (SELECT count(*)::int FROM order_items) AS order_items`;
+  console.log(`Seed complete. Upserted ${upsertedProducts} catalog products.`);
+  console.log(counts[0]);
 } finally {
   await sql.end();
 }
