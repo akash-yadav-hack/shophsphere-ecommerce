@@ -22,32 +22,39 @@ export function ReviewForm({ slug, canReview }: { slug: string; canReview: boole
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
     if (!comment.trim()) return;
 
     setLoading(true);
-    const formData = new FormData();
-    formData.append("rating", rating);
-    formData.append("comment", comment.trim());
-    if (image) formData.append("image", image);
+    try {
+      const formData = new FormData();
+      formData.append("rating", rating);
+      formData.append("comment", comment.trim());
+      if (image) formData.append("image", image);
 
-    const res = await fetch(`/api/products/${slug}/reviews`, {
-      method: "POST",
-      body: formData,
-    });
-    setLoading(false);
+      const res = await fetch(`/api/products/${slug}/reviews`, {
+        method: "POST",
+        body: formData,
+      });
 
-    if (!res.ok) {
-      const data = await res.json().catch(() => null);
-      toast.error(data?.error ?? "Could not submit review");
-      return;
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        toast.error(data?.error ?? "Could not submit review");
+        return;
+      }
+
+      setComment("");
+      setRating("5");
+      setImage(null);
+      form.reset();
+      toast.success("Review submitted");
+      router.refresh();
+    } catch (error) {
+      console.error("[review-form] submit failed:", error);
+      toast.error("Could not submit review");
+    } finally {
+      setLoading(false);
     }
-
-    setComment("");
-    setRating("5");
-    setImage(null);
-    e.currentTarget.reset();
-    toast.success("Review submitted");
-    router.refresh();
   }
 
   return (
