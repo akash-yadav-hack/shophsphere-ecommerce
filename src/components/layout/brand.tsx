@@ -3,8 +3,8 @@ import Link from "next/link";
 
 import { cn } from "@/lib/utils";
 
-const LOGO_SRC = "/images/shopsphere-logo-transparent.webp";
-const MONOGRAM_SRC = "/images/shopsphere-monogram-transparent.png";
+const LOGO_SRC = "https://ik.imagekit.io/37l7ovare/ecommerce/public/images/shopsphere-logo-transparent.webp";
+const MONOGRAM_SRC = "https://ik.imagekit.io/37l7ovare/ecommerce/public/images/shopsphere-monogram-transparent.png";
 
 type BrandMarkProps = {
   className?: string;

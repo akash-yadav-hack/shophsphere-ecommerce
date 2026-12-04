@@ -117,7 +117,7 @@ const menuConfig: Record<MenuKey, { title: string; href: string; image: string; 
   men: {
     title: "MEN",
     href: "/products?category=men",
-    image: "/images/catalog/men/menswear1.jpeg",
+    image: "https://ik.imagekit.io/37l7ovare/ecommerce/public/images/catalog/men/menswear1.jpeg",
     featureLabel: "SEASONAL EDIT",
     feature: "Modern Menswear",
     columns: [
@@ -129,7 +129,7 @@ const menuConfig: Record<MenuKey, { title: string; href: string; image: string; 
   women: {
     title: "WOMEN",
     href: "/products?category=women",
-    image: "/images/catalog/women/womenwear2.avif",
+    image: "https://ik.imagekit.io/37l7ovare/ecommerce/public/images/catalog/women/womenwear2.avif",
     featureLabel: "SEASONAL EDIT",
     feature: "The Women's Edit",
     columns: [
@@ -141,7 +141,7 @@ const menuConfig: Record<MenuKey, { title: string; href: string; image: string; 
   kids: {
     title: "KIDS",
     href: "/products?category=kids",
-    image: "/images/catalog/kids/childwear1.avif",
+    image: "https://ik.imagekit.io/37l7ovare/ecommerce/public/images/catalog/kids/childwear1.avif",
     featureLabel: "JUNIOR ATELIER",
     feature: "The Kids' Edit",
     columns: [
@@ -153,7 +153,7 @@ const menuConfig: Record<MenuKey, { title: string; href: string; image: string; 
   footwear: {
     title: "FOOTWEAR",
     href: "/products?category=footwear",
-    image: "/images/catalog/footwear/men-women-foot2.avif",
+    image: "https://ik.imagekit.io/37l7ovare/ecommerce/public/images/catalog/footwear/men-women-foot2.avif",
     featureLabel: "CRAFTED WALK",
     feature: "Signature Footwear",
     columns: [
@@ -165,7 +165,7 @@ const menuConfig: Record<MenuKey, { title: string; href: string; image: string; 
   accessories: {
     title: "ACCESSORIES",
     href: "/products?category=accessories",
-    image: "/images/catalog/accessories/mens-women-acc-2.avif",
+    image: "https://ik.imagekit.io/37l7ovare/ecommerce/public/images/catalog/accessories/mens-women-acc-2.avif",
     featureLabel: "FINISHING TOUCHES",
     feature: "The Accessory Edit",
     columns: [

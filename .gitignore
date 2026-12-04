@@ -39,3 +39,16 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local image assets (hosted on ImageKit)
+.tmp-assets/
+public/images/catalog/
+public/images/shopsphere-*
+public/brand/
+src/app/icon.png
+036de7b4-e7b5-42e9-b232-e45c9e9b8b60.png
+BANNER.png
+tmp-images.txt
+tmp-imagekit-map.json
+tmp-imagekit-map.clean.json
+tmp-imagekit-upload.log

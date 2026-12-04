@@ -26,9 +26,9 @@ export const metadata: Metadata = {
   title: "ShopSphere",
   description: "ShopSphere — a premium e-commerce experience for modern everyday style.",
   icons: {
-    icon: "/images/shopsphere-icon-transparent.png",
-    shortcut: "/images/shopsphere-icon-transparent.png",
-    apple: "/images/shopsphere-icon-transparent.png",
+    icon: "https://ik.imagekit.io/37l7ovare/ecommerce/public/images/shopsphere-icon-transparent.png",
+    shortcut: "https://ik.imagekit.io/37l7ovare/ecommerce/public/images/shopsphere-icon-transparent.png",
+    apple: "https://ik.imagekit.io/37l7ovare/ecommerce/public/images/shopsphere-icon-transparent.png",
   },
 };
 
