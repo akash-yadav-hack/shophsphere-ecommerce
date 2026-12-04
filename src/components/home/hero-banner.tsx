@@ -40,10 +40,10 @@ export function HeroBanner() {
   }, []);
 
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || isReducedMotion) return;
     const id = window.setInterval(next, AUTOPLAY_MS);
     return () => window.clearInterval(id);
-  }, [isPaused, next]);
+  }, [isPaused, next, isReducedMotion]);
 
   const onTouchStart = (e: React.TouchEvent<HTMLElement>) => {
     touchStartX.current = e.touches[0]?.clientX ?? null;

@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
@@ -34,6 +35,9 @@ export default function CheckoutPage() {
     <>
       <header className="sticky top-0 z-50 border-b border-[#E5E0D8] bg-[#F8F6F2]/95 backdrop-blur-sm">
         <div className="relative mx-auto flex h-14 max-w-6xl items-center justify-center px-6">
+          <Link href="/cart" className="absolute left-6 text-[10px] uppercase tracking-[0.14em] text-[#6E6A65] transition-colors hover:text-[#141414]">
+            ← Back to Bag
+          </Link>
           <BrandMark variant="horizontal" />
           <div className="absolute right-6 flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-[#6E6A65]">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" className="h-[14px] w-[14px]" aria-hidden="true">
