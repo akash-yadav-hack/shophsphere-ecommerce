@@ -9,12 +9,15 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { heroBannerSlides } from "./hero-banners";
 
-const AUTOPLAY_MS = 4500;
+const AUTOPLAY_MS = 5000;
 
 export function HeroBanner() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [isReducedMotion, setIsReducedMotion] = useState(false);
+  const [isTabHidden, setIsTabHidden] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [progressRun, setProgressRun] = useState(0);
   const touchStartX = useRef<number | null>(null);
   const touchDeltaX = useRef(0);
 
@@ -26,24 +29,62 @@ export function HeroBanner() {
     return () => media.removeEventListener("change", update);
   }, []);
 
+  useEffect(() => {
+    const onVisibility = () => setIsTabHidden(document.visibilityState === "hidden");
+    onVisibility();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
   const goTo = useCallback((index: number) => {
     const total = heroBannerSlides.length;
     setActiveIndex((index + total) % total);
+    setProgress(0);
+    setProgressRun((r) => r + 1);
   }, []);
 
   const next = useCallback(() => {
     setActiveIndex((i) => (i + 1) % heroBannerSlides.length);
+    setProgress(0);
+    setProgressRun((r) => r + 1);
   }, []);
 
   const prev = useCallback(() => {
     setActiveIndex((i) => (i - 1 + heroBannerSlides.length) % heroBannerSlides.length);
+    setProgress(0);
+    setProgressRun((r) => r + 1);
   }, []);
 
+  const paused = isPaused || isTabHidden || isReducedMotion;
+
   useEffect(() => {
-    if (isPaused || isReducedMotion) return;
-    const id = window.setInterval(next, AUTOPLAY_MS);
-    return () => window.clearInterval(id);
-  }, [isPaused, next, isReducedMotion]);
+    if (paused) return;
+
+    const start = performance.now();
+    let frame = 0;
+    let timer = 0;
+
+    const tick = (now: number) => {
+      const elapsed = now - start;
+      const pct = Math.min(100, (elapsed / AUTOPLAY_MS) * 100);
+      setProgress(pct);
+      if (elapsed < AUTOPLAY_MS) {
+        frame = window.requestAnimationFrame(tick);
+      }
+    };
+
+    frame = window.requestAnimationFrame(tick);
+    timer = window.setTimeout(() => {
+      setActiveIndex((i) => (i + 1) % heroBannerSlides.length);
+      setProgress(0);
+      setProgressRun((r) => r + 1);
+    }, AUTOPLAY_MS);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [paused, progressRun]);
 
   const onTouchStart = (e: React.TouchEvent<HTMLElement>) => {
     touchStartX.current = e.touches[0]?.clientX ?? null;
@@ -100,17 +141,25 @@ export function HeroBanner() {
                     aria-label={`${index + 1} of ${heroBannerSlides.length}: ${slide.eyebrow}`}
                     aria-hidden={!active}
                   >
-                    <div className="relative min-h-[440px] sm:min-h-[460px] lg:min-h-[480px]">
-                      <Image
-                        src={slide.image}
-                        alt={slide.imageAlt}
-                        fill
-                        priority={index === 0}
-                        loading={index === 0 ? "eager" : "lazy"}
-                        sizes="(max-width: 1280px) 100vw, 1280px"
-                        className="object-cover"
-                        style={{ objectPosition: slide.objectPosition }}
-                      />
+                    <div className="relative min-h-[440px] overflow-hidden sm:min-h-[460px] lg:min-h-[480px]">
+                      <div
+                        className={cn(
+                          "absolute inset-0",
+                          !isReducedMotion && "transition-[opacity,transform] duration-700 ease-out",
+                          active ? "opacity-100 scale-100" : "opacity-80 scale-105",
+                        )}
+                      >
+                        <Image
+                          src={slide.image}
+                          alt={slide.imageAlt}
+                          fill
+                          priority={index === 0}
+                          loading={index === 0 ? "eager" : "lazy"}
+                          sizes="(max-width: 1280px) 100vw, 1280px"
+                          className="object-cover"
+                          style={{ objectPosition: slide.objectPosition }}
+                        />
+                      </div>
 
                       <div className={cn("absolute inset-0", slide.overlayClassName)} />
                       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(20,20,20,0.05)_0%,rgba(20,20,20,0.00)_30%,rgba(20,20,20,0.12)_100%)]" />
@@ -163,7 +212,7 @@ export function HeroBanner() {
               size="icon"
               onClick={prev}
               aria-label="Previous promotional banner"
-              className="pointer-events-auto h-11 w-11 border border-[#F8F6F2]/30 bg-[#141414]/20 text-[#F8F6F2] backdrop-blur-sm hover:bg-[#141414]/40 hover:text-[#F8F6F2]"
+              className="pointer-events-auto h-11 w-11 border border-[#F8F6F2]/30 bg-[#141414]/20 text-[#F8F6F2] opacity-80 backdrop-blur-sm transition-opacity hover:bg-[#141414]/40 hover:text-[#F8F6F2] group-hover:opacity-100"
             >
               <ChevronLeft className="h-5 w-5" />
             </Button>
@@ -173,16 +222,14 @@ export function HeroBanner() {
               size="icon"
               onClick={next}
               aria-label="Next promotional banner"
-              className="pointer-events-auto h-11 w-11 border border-[#F8F6F2]/30 bg-[#141414]/20 text-[#F8F6F2] backdrop-blur-sm hover:bg-[#141414]/40 hover:text-[#F8F6F2]"
+              className="pointer-events-auto h-11 w-11 border border-[#F8F6F2]/30 bg-[#141414]/20 text-[#F8F6F2] opacity-80 backdrop-blur-sm transition-opacity hover:bg-[#141414]/40 hover:text-[#F8F6F2] group-hover:opacity-100"
             >
               <ChevronRight className="h-5 w-5" />
             </Button>
           </div>
 
-
-
           <div className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-between gap-4 px-5 pb-5 sm:px-8 sm:pb-6">
-            <div className="flex items-center gap-3" role="tablist" aria-label="Promotional banner slides">
+            <div className="flex items-center gap-3" aria-label="Slide counter">
               <span className="font-heading text-2xl text-[#F8F6F2]">
                 {String(activeIndex + 1).padStart(2, "0")} / {String(heroBannerSlides.length).padStart(2, "0")}
               </span>
@@ -191,7 +238,7 @@ export function HeroBanner() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2" role="tablist" aria-label="Promotional banner slides">
               {heroBannerSlides.map((slide, index) => {
                 const active = index === activeIndex;
                 return (
@@ -203,10 +250,17 @@ export function HeroBanner() {
                     aria-label={`Go to ${slide.eyebrow} banner`}
                     onClick={() => goTo(index)}
                     className={cn(
-                      "h-px transition-all duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#A68A64]",
-                      active ? "w-8 bg-[#F8F6F2]" : "w-4 bg-[#F8F6F2]/35 hover:bg-[#F8F6F2]/60",
+                      "relative h-px overflow-hidden transition-all duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#A68A64]",
+                      active ? "w-10 bg-[#F8F6F2]/30" : "w-4 bg-[#F8F6F2]/35 hover:bg-[#F8F6F2]/60",
                     )}
-                  />
+                  >
+                    {active ? (
+                      <span
+                        className="absolute inset-y-0 left-0 bg-[#F8F6F2]"
+                        style={{ width: `${progress}%` }}
+                      />
+                    ) : null}
+                  </button>
                 );
               })}
             </div>
