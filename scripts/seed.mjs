@@ -20,12 +20,17 @@ const productsByCategory = {
     { name: "Urban Men's Tee", slug: "urban-mens-tee", description: "Soft, breathable tee for casual outings and daily comfort.", price: "899.00", compareAtPrice: null, stock: 40, isFeatured: false, isTrending: true, isOffer: false, offerLabel: null, image: "https://ik.imagekit.io/37l7ovare/ecommerce/public/images/catalog/men/menswear2.avif", variantType: "size" },
     { name: "Men's Casual Shirt", slug: "mens-casual-shirt", description: "A relaxed casual shirt that pairs well with jeans or chinos.", price: "1499.00", compareAtPrice: "1899.00", stock: 30, isFeatured: true, isTrending: false, isOffer: true, offerLabel: "Deal", image: "https://ik.imagekit.io/37l7ovare/ecommerce/public/images/catalog/men/mesnwear3.avif", variantType: "size" },
     { name: "Men's Everyday Layer", slug: "mens-everyday-layer", description: "Lightweight layering piece for changing weather and effortless style.", price: "1799.00", compareAtPrice: null, stock: 18, isFeatured: false, isTrending: false, isOffer: false, offerLabel: null, image: "https://ik.imagekit.io/37l7ovare/ecommerce/public/images/catalog/men/menwear4.avif", variantType: "size" },
+    { name: "Minimalist Overshirt", slug: "minimalist-overshirt", description: "A clean overshirt with a relaxed structure for layering across seasons.", price: "2199.00", compareAtPrice: "2699.00", stock: 22, isFeatured: false, isTrending: true, isOffer: true, offerLabel: "New", image: "https://images.unsplash.com/photo-1516257984-b1b4d707412e?auto=format&fit=crop&w=1200&q=80", variantType: "size" },
+    { name: "Oxford Button-Down Shirt", slug: "oxford-button-down-shirt", description: "A crisp oxford shirt with a tailored-but-easy fit for work and weekends.", price: "1899.00", compareAtPrice: null, stock: 25, isFeatured: true, isTrending: false, isOffer: false, offerLabel: null, image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=1200&q=80", variantType: "size" },
+    { name: "Relaxed Linen Shirt", slug: "relaxed-linen-shirt", description: "Breathable linen shirt with a relaxed drape for warm-weather comfort.", price: "1699.00", compareAtPrice: null, stock: 28, isFeatured: false, isTrending: true, isOffer: false, offerLabel: null, image: "https://images.unsplash.com/photo-1620012253295-c15cc3e65df4?auto=format&fit=crop&w=1200&q=80", variantType: "size" },
+    { name: "Tailored Men's Outfit", slug: "tailored-mens-outfit", description: "A sharp tailored look designed for elevated everyday and occasion wear.", price: "3299.00", compareAtPrice: "3999.00", stock: 20, isFeatured: true, isTrending: true, isOffer: true, offerLabel: "Limited", image: "https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=1200&q=80", variantType: "size" },
   ],
   women: [
     { name: "Women's Elegant Top", slug: "womens-elegant-top", description: "An elegant top with a flattering silhouette for work or weekends.", price: "1599.00", compareAtPrice: "1999.00", stock: 28, isFeatured: true, isTrending: true, isOffer: true, offerLabel: "20% OFF", image: "https://ik.imagekit.io/37l7ovare/ecommerce/public/images/catalog/women/womenwear1.avif", variantType: "size" },
     { name: "Women's Casual Set", slug: "womens-casual-set", description: "Comfort-first casual wear with a modern, easygoing look.", price: "1899.00", compareAtPrice: null, stock: 22, isFeatured: false, isTrending: true, isOffer: false, offerLabel: null, image: "https://ik.imagekit.io/37l7ovare/ecommerce/public/images/catalog/women/womenwear2.avif", variantType: "size" },
     { name: "Women's Chic Outfit", slug: "womens-chic-outfit", description: "A chic outfit choice for day plans, outings, and casual events.", price: "2199.00", compareAtPrice: "2799.00", stock: 16, isFeatured: true, isTrending: false, isOffer: true, offerLabel: "Limited Offer", image: "https://ik.imagekit.io/37l7ovare/ecommerce/public/images/catalog/women/womenwear3.webp", variantType: "size" },
     { name: "Women's Daily Wear", slug: "womens-daily-wear", description: "Simple, stylish daily wear designed for comfort and confidence.", price: "1399.00", compareAtPrice: null, stock: 34, isFeatured: false, isTrending: false, isOffer: false, offerLabel: null, image: "https://ik.imagekit.io/37l7ovare/ecommerce/public/images/catalog/women/womenwear4.avif", variantType: "size" },
+    { name: "Women's Editorial Co-Ord", slug: "womens-editorial-co-ord", description: "A refined co-ord set with editorial styling for polished day-to-evening wear.", price: "3499.00", compareAtPrice: "4299.00", stock: 18, isFeatured: true, isTrending: true, isOffer: true, offerLabel: "Editor's Pick", image: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=80", variantType: "size" },
   ],
   kids: [
     { name: "Kids Playful Tee", slug: "kids-playful-tee", description: "Bright and comfy tee made for playtime and all-day fun.", price: "699.00", compareAtPrice: null, stock: 35, isFeatured: true, isTrending: true, isOffer: false, offerLabel: null, image: "https://ik.imagekit.io/37l7ovare/ecommerce/public/images/catalog/kids/childwear1.avif", variantType: "size" },
@@ -114,14 +119,21 @@ try {
   }
 
   // Repair: ensure every product has a primary image (covers pre-existing DB rows not in the seed list).
+  const knownProductImages = {
+    "minimalist-overshirt": "https://images.unsplash.com/photo-1516257984-b1b4d707412e?auto=format&fit=crop&w=1200&q=80",
+    "oxford-button-down-shirt": "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=1200&q=80",
+    "relaxed-linen-shirt": "https://images.unsplash.com/photo-1620012253295-c15cc3e65df4?auto=format&fit=crop&w=1200&q=80",
+    "tailored-mens-outfit": "https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=1200&q=80",
+    "womens-editorial-co-ord": "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=80",
+  };
   const missingImages = await sql`
-    SELECT p.id, p.name, c.image_url AS category_image
+    SELECT p.id, p.name, p.slug, c.image_url AS category_image
     FROM products p
     JOIN categories c ON c.id = p.category_id
     LEFT JOIN product_images pi ON pi.product_id = p.id AND pi.sort_order = 0
     WHERE pi.id IS NULL`;
   for (const p of missingImages) {
-    const url = p.category_image || "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=1600&q=80";
+    const url = knownProductImages[p.slug] || p.category_image || "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=1600&q=80";
     await sql`INSERT INTO product_images (product_id, url, alt, sort_order) VALUES (${p.id}, ${url}, ${p.name}, 0)`;
     console.log(`Added fallback image for: ${p.name}`);
   }
