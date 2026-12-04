@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { and, asc, desc, eq, gte, ilike, lte, or, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, ilike, lte, or, sql, type SQL } from "drizzle-orm";
 
 import { db } from "@/db";
 import { categories, productImages, productReviews, productVariants as productVariantsTable, products, user } from "@/db/schema";
@@ -32,7 +32,11 @@ const cardSelection = {
   stock: products.stock,
 };
 
-async function getProducts(whereClause: ReturnType<typeof eq> | ReturnType<typeof and>, limit: number) {
+async function getProducts(
+  whereClause: ReturnType<typeof eq> | ReturnType<typeof and>,
+  limit: number,
+  options?: { random?: boolean },
+) {
   try {
     await connection();
     return await db
@@ -44,7 +48,7 @@ async function getProducts(whereClause: ReturnType<typeof eq> | ReturnType<typeo
         and(eq(productImages.productId, products.id), eq(productImages.sortOrder, 0)),
       )
       .where(whereClause)
-      .orderBy(desc(products.createdAt))
+      .orderBy(options?.random ? sql`RANDOM()` : desc(products.createdAt))
       .limit(limit);
   } catch (error) {
     console.error("[catalog] getProducts failed. Check DATABASE_URL/DB connectivity and that migrations+seed were run.", error);
@@ -53,15 +57,15 @@ async function getProducts(whereClause: ReturnType<typeof eq> | ReturnType<typeo
 }
 
 export async function getFeaturedProducts(limit = 4) {
-  return getProducts(eq(products.isFeatured, true), limit);
+  return getProducts(eq(products.isFeatured, true), limit, { random: true });
 }
 
 export async function getTrendingProducts(limit = 4) {
-  return getProducts(eq(products.isTrending, true), limit);
+  return getProducts(eq(products.isTrending, true), limit, { random: true });
 }
 
 export async function getOfferProducts(limit = 4) {
-  return getProducts(eq(products.isOffer, true), limit);
+  return getProducts(eq(products.isOffer, true), limit, { random: true });
 }
 
 export async function getAllProducts() {
