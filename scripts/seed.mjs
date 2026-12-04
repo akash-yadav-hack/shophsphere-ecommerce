@@ -113,6 +113,19 @@ try {
     }
   }
 
+  // Repair: ensure every product has a primary image (covers pre-existing DB rows not in the seed list).
+  const missingImages = await sql`
+    SELECT p.id, p.name, c.image_url AS category_image
+    FROM products p
+    JOIN categories c ON c.id = p.category_id
+    LEFT JOIN product_images pi ON pi.product_id = p.id AND pi.sort_order = 0
+    WHERE pi.id IS NULL`;
+  for (const p of missingImages) {
+    const url = p.category_image || "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=1600&q=80";
+    await sql`INSERT INTO product_images (product_id, url, alt, sort_order) VALUES (${p.id}, ${url}, ${p.name}, 0)`;
+    console.log(`Added fallback image for: ${p.name}`);
+  }
+
   const counts = await sql`
     SELECT
       (SELECT count(*)::int FROM categories) AS categories,
@@ -122,7 +135,7 @@ try {
       (SELECT count(*)::int FROM product_reviews) AS product_reviews,
       (SELECT count(*)::int FROM orders) AS orders,
       (SELECT count(*)::int FROM order_items) AS order_items`;
-  console.log(`Seed complete. Upserted ${upsertedProducts} catalog products.`);
+  console.log(`Seed complete. Upserted ${upsertedProducts} catalog products. Repaired ${missingImages.length} missing primary images.`);
   console.log(counts[0]);
 } finally {
   await sql.end();

@@ -95,7 +95,11 @@ export function ProductCard({ product, dark = false }: { product: ProductCardDat
               className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
             />
-          ) : null}
+          ) : (
+            <div className={cn("absolute inset-0 flex items-end p-4", dark ? "bg-[#1E1E1E] text-[#F8F6F2]/60" : "bg-[#EFECE6] text-[#6E6A65]")}>
+              <span className="text-[10px] uppercase tracking-[0.14em]">Image unavailable</span>
+            </div>
+          )}
 
           <button
             type="button"

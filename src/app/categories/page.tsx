@@ -8,6 +8,14 @@ import { getCategories } from "@/lib/catalog";
 async function CategoriesGrid() {
   const categories = await getCategories();
 
+  if (!categories.length) {
+    return (
+      <div className="border border-[#E5E0D8] bg-[#FAF8F5] p-6 text-sm text-[#6E6A65]">
+        No categories are available right now. If this is a deployed environment, verify <code>DATABASE_URL</code>, run migrations/seed, and check server logs for <code>[catalog]</code> errors.
+      </div>
+    );
+  }
+
   return (
     <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
       {categories.map((category) => (
