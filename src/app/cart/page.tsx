@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
+import { toast } from "sonner";
 
 import { useCart } from "@/components/cart/cart-store";
 import { Button } from "@/components/ui/button";
@@ -9,6 +11,39 @@ import { formatPrice } from "@/lib/format";
 
 export default function CartPage() {
   const { items, isReady, updateQuantity, removeItem, subtotal, itemCount } = useCart();
+  const [pendingKeys, setPendingKeys] = useState<Record<string, true>>({});
+
+  async function handleRemove(key: string) {
+    if (pendingKeys[key]) return;
+    setPendingKeys((prev) => ({ ...prev, [key]: true }));
+    try {
+      await removeItem(key);
+    } catch {
+      toast.error("Could not remove item");
+    } finally {
+      setPendingKeys((prev) => {
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
+    }
+  }
+
+  async function handleQuantity(key: string, quantity: number) {
+    if (pendingKeys[key]) return;
+    setPendingKeys((prev) => ({ ...prev, [key]: true }));
+    try {
+      await updateQuantity(key, quantity);
+    } catch {
+      toast.error("Could not update quantity");
+    } finally {
+      setPendingKeys((prev) => {
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
+    }
+  }
 
   if (!isReady) {
     return <div className="mx-auto max-w-5xl px-6 py-6 text-sm text-[#6E6A65]">Loading cart...</div>;
@@ -50,34 +85,37 @@ export default function CartPage() {
             </div>
 
             <div className="flex-1 divide-y divide-[#E5E0D8] overflow-y-auto px-5">
-              {items.map((item) => (
-                <div key={item.key} className="flex items-start gap-3.5 py-3.5">
-                  <div className="relative h-14 w-11 shrink-0 overflow-hidden bg-[#EFECE6]">
-                    {item.imageUrl ? <Image src={item.imageUrl} alt={item.name} fill className="object-cover" sizes="44px" /> : null}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <Link href={`/products/${item.slug}`} className="block truncate font-serif text-[15px] leading-snug text-[#141414] hover:text-[#A68A64]">
-                          {item.name}
-                        </Link>
-                        {item.variantLabel ? <p className="mt-0.5 text-[11px] text-[#141414]/60">{item.variantLabel}</p> : null}
-                      </div>
-                      <span className="shrink-0 text-[13px] font-medium text-[#141414]">{formatPrice(item.price * item.quantity)}</span>
+              {items.map((item) => {
+                const isPending = Boolean(pendingKeys[item.key]);
+                return (
+                  <div key={item.key} className="flex items-start gap-3.5 py-3.5">
+                    <div className="relative h-14 w-11 shrink-0 overflow-hidden bg-[#EFECE6]">
+                      {item.imageUrl ? <Image src={item.imageUrl} alt={item.name} fill className="object-cover" sizes="44px" /> : null}
                     </div>
-                    <div className="mt-3 flex items-center justify-between gap-3">
-                      <div className="inline-flex h-6 items-center border border-[#E5E0D8] text-[11px] text-[#141414]">
-                        <button type="button" className="px-2 text-[#141414]/70 hover:text-[#141414]" onClick={() => void updateQuantity(item.key, item.quantity - 1)} aria-label="Decrease quantity">−</button>
-                        <span className="min-w-6 px-1 text-center">{item.quantity}</span>
-                        <button type="button" className="px-2 text-[#141414]/70 hover:text-[#141414] disabled:opacity-40" onClick={() => void updateQuantity(item.key, item.quantity + 1)} disabled={item.quantity >= item.stock} aria-label="Increase quantity">+</button>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <Link href={`/products/${item.slug}`} className="block truncate font-serif text-[15px] leading-snug text-[#141414] hover:text-[#A68A64]">
+                            {item.name}
+                          </Link>
+                          {item.variantLabel ? <p className="mt-0.5 text-[11px] text-[#141414]/60">{item.variantLabel}</p> : null}
+                        </div>
+                        <span className="shrink-0 text-[13px] font-medium text-[#141414]">{formatPrice(item.price * item.quantity)}</span>
                       </div>
-                      <button onClick={() => void removeItem(item.key)} aria-label="Remove item" className="text-[10px] uppercase tracking-[0.08em] text-[#141414]/50 transition-colors hover:text-[#141414]">
-                        Remove
-                      </button>
+                      <div className="mt-3 flex items-center justify-between gap-3">
+                        <div className="inline-flex h-6 items-center border border-[#E5E0D8] text-[11px] text-[#141414]">
+                          <button type="button" className="px-2 text-[#141414]/70 hover:text-[#141414] disabled:opacity-40" onClick={() => void handleQuantity(item.key, item.quantity - 1)} disabled={isPending} aria-label="Decrease quantity">-</button>
+                          <span className="min-w-6 px-1 text-center">{item.quantity}</span>
+                          <button type="button" className="px-2 text-[#141414]/70 hover:text-[#141414] disabled:opacity-40" onClick={() => void handleQuantity(item.key, item.quantity + 1)} disabled={isPending || item.quantity >= item.stock} aria-label="Increase quantity">+</button>
+                        </div>
+                        <button onClick={() => void handleRemove(item.key)} disabled={isPending} aria-label="Remove item" className="text-[10px] uppercase tracking-[0.08em] text-[#141414]/50 transition-colors hover:text-[#141414] disabled:opacity-40">
+                          {isPending ? "Removing..." : "Remove"}
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 

@@ -29,41 +29,6 @@ const navItems: NavItem[] = [
   { label: "ACCESSORIES", href: "/products?category=accessories" },
 ];
 
-function IconSearch({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <circle cx="11" cy="11" r="6.25" />
-      <path d="M16 16l4.25 4.25" />
-    </svg>
-  );
-}
-
-function IconHeart({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <path d="M12 20.25S3.75 15.5 3.75 9.75A4.5 4.5 0 0 1 12 7.5a4.5 4.5 0 0 1 8.25 2.25c0 5.75-8.25 10.5-8.25 10.5Z" />
-    </svg>
-  );
-}
-
-function IconBag({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <path d="M5 8.25h14l-.9 10.1a1.5 1.5 0 0 1-1.5 1.4H7.4a1.5 1.5 0 0 1-1.5-1.4L5 8.25Z" />
-      <path d="M8.75 8.25V6.5a3.25 3.25 0 0 1 6.5 0v1.75" />
-    </svg>
-  );
-}
-
-function IconUser({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <circle cx="12" cy="8" r="3.25" />
-      <path d="M4.75 19.25c0-3.2 3.1-5.75 7.25-5.75s7.25 2.55 7.25 5.75" />
-    </svg>
-  );
-}
-
 function IconMenu({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" className={className} aria-hidden="true">
@@ -263,21 +228,14 @@ export function SiteHeader() {
   }, []);
 
   useEffect(() => {
-    setAccountOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    if (!session?.user) {
-      setWishlistCount(0);
-      return;
-    }
+    if (!session?.user) return;
     let cancelled = false;
-    (async () => {
+    void (async () => {
       try {
         const res = await fetch("/api/wishlist", { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
-        if (!cancelled) setWishlistCount((data.items ?? []).length);
+        if (!cancelled) setWishlistCount(Array.isArray(data.items) ? data.items.length : 0);
       } catch {
         // ignore
       }
@@ -294,6 +252,8 @@ export function SiteHeader() {
     router.push("/");
     router.refresh();
   }
+
+  const displayWishlistCount = session?.user ? wishlistCount : 0;
 
   const bagCount = isReady ? itemCount : 0;
 
@@ -353,9 +313,9 @@ export function SiteHeader() {
 
           <Link href="/wishlist" aria-label="Wishlist" className="relative text-stone-700 transition-colors hover:text-stone-950">
             <Heart className="h-[18px] w-[18px]" strokeWidth={1.5} />
-            {wishlistCount > 0 ? (
+            {displayWishlistCount > 0 ? (
               <span className="absolute -right-2 -top-1.5 flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-[#A68A64] px-1 text-[10px] font-medium tabular-nums text-[#FAF8F5] ring-2 ring-[#FAF8F5]">
-                {wishlistCount}
+                {displayWishlistCount}
               </span>
             ) : null}
           </Link>

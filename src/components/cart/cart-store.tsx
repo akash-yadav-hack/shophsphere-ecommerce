@@ -237,25 +237,52 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const removeItem = useCallback(
-    async (key: string) => {
-      const item = items.find((i) => i.key === key);
-      if (userIdRef.current && item?.id) {
+  const removeItem = useCallback(async (key: string) => {
+    let snapshot: CartItem[] = [];
+    let removed = false;
+    setItems((prev) => {
+      snapshot = prev;
+      const next = prev.filter((i) => i.key !== key);
+      removed = next.length !== prev.length;
+      return next;
+    });
+    if (!removed) return;
+
+    const item = snapshot.find((i) => i.key === key);
+    if (userIdRef.current && item?.id) {
+      try {
         const res = await fetch(`/api/cart/items/${item.id}`, { method: "DELETE" });
         if (!res.ok) throw new Error("Failed to remove cart item");
         const data = await res.json();
         setItems(fromServerItems(data.items));
-        return;
+      } catch (error) {
+        setItems(snapshot);
+        throw error;
       }
-      setItems((prev) => prev.filter((i) => i.key !== key));
-    },
-    [items],
-  );
+    }
+  }, []);
 
-  const updateQuantity = useCallback(
-    async (key: string, quantity: number) => {
-      const item = items.find((i) => i.key === key);
-      if (userIdRef.current && item?.id) {
+  const updateQuantity = useCallback(async (key: string, quantity: number) => {
+    let snapshot: CartItem[] = [];
+    let changed = false;
+    setItems((prev) => {
+      snapshot = prev;
+      const next = prev.flatMap((i) => {
+        if (i.key !== key) return [i];
+        const nextQty = Math.floor(quantity);
+        if (nextQty <= 0) return [];
+        const clamped = Math.min(nextQty, i.stock);
+        if (clamped !== i.quantity) changed = true;
+        return [{ ...i, quantity: clamped }];
+      });
+      if (next.length !== prev.length) changed = true;
+      return changed ? next : prev;
+    });
+    if (!changed) return;
+
+    const item = snapshot.find((i) => i.key === key);
+    if (userIdRef.current && item?.id) {
+      try {
         const res = await fetch(`/api/cart/items/${item.id}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -264,19 +291,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
         if (!res.ok) throw new Error("Failed to update cart item");
         const data = await res.json();
         setItems(fromServerItems(data.items));
-        return;
+      } catch (error) {
+        setItems(snapshot);
+        throw error;
       }
-      setItems((prev) =>
-        prev.flatMap((i) => {
-          if (i.key !== key) return [i];
-          const next = Math.floor(quantity);
-          if (next <= 0) return [];
-          return [{ ...i, quantity: Math.min(next, i.stock) }];
-        }),
-      );
-    },
-    [items],
-  );
+    }
+  }, []);
 
   const clearCart = useCallback(async () => {
     if (userIdRef.current) {

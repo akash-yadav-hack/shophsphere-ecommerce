@@ -2,8 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Columns2, LayoutGrid, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -22,24 +21,35 @@ export type WishlistItem = {
 const colorDots = ["#5C6449", "#1E2A38", "#D6C7B2"] as const;
 
 export function WishlistClient({ items }: { items: WishlistItem[] }) {
-  const router = useRouter();
   const { addItem } = useCart();
+  const [removedIds, setRemovedIds] = useState<Record<string, true>>({});
   const [columns, setColumns] = useState<2 | 4>(4);
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [addingId, setAddingId] = useState<string | null>(null);
   const [movingAll, setMovingAll] = useState(false);
 
+  const visibleItems = useMemo(
+    () => items.filter((item) => !removedIds[item.productId]),
+    [items, removedIds],
+  );
+
   async function removeItem(e: React.MouseEvent, productId: string) {
     e.preventDefault();
     e.stopPropagation();
     if (removingId) return;
+
     setRemovingId(productId);
+    setRemovedIds((prev) => ({ ...prev, [productId]: true })); // optimistic UI for instant feedback
     try {
       const res = await fetch(`/api/wishlist/${productId}`, { method: "DELETE" });
       if (!res.ok) throw new Error();
       toast.success("Removed from wishlist");
-      router.refresh();
     } catch {
+      setRemovedIds((prev) => {
+        const next = { ...prev };
+        delete next[productId];
+        return next;
+      });
       toast.error("Could not remove item");
     } finally {
       setRemovingId(null);
@@ -72,10 +82,10 @@ export function WishlistClient({ items }: { items: WishlistItem[] }) {
   }
 
   async function moveAllToBag() {
-    if (movingAll || !items.length) return;
+    if (movingAll || !visibleItems.length) return;
     setMovingAll(true);
     try {
-      for (const item of items) {
+      for (const item of visibleItems) {
         await addItem({
           productId: item.productId,
           slug: item.slug,
@@ -88,7 +98,7 @@ export function WishlistClient({ items }: { items: WishlistItem[] }) {
           quantity: 1,
         });
       }
-      toast.success(`Added ${items.length} ${items.length === 1 ? "item" : "items"} to bag`);
+      toast.success(`Added ${visibleItems.length} ${visibleItems.length === 1 ? "item" : "items"} to bag`);
     } catch {
       toast.error("Could not move all items to bag");
     } finally {
@@ -101,7 +111,7 @@ export function WishlistClient({ items }: { items: WishlistItem[] }) {
       <div className="mb-7 flex flex-wrap items-center justify-between gap-4 border-y border-[#E5E0D8] py-3">
         <div className="flex items-center gap-5">
           <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#141414]">
-            All Items ({items.length})
+            All Items ({visibleItems.length})
           </span>
           <span className="h-3.5 w-px bg-[#E5E0D8]" aria-hidden="true" />
           <button
@@ -142,7 +152,7 @@ export function WishlistClient({ items }: { items: WishlistItem[] }) {
           columns === 2 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",
         )}
       >
-        {items.map((item) => {
+        {visibleItems.map((item) => {
           const isRemoving = removingId === item.productId;
           const isAdding = addingId === item.productId;
           return (
@@ -160,7 +170,7 @@ export function WishlistClient({ items }: { items: WishlistItem[] }) {
 
                 <button
                   type="button"
-                  onClick={(e) => removeItem(e, item.productId)}
+                  onClick={(e) => void removeItem(e, item.productId)}
                   disabled={isRemoving}
                   aria-label="Remove from wishlist"
                   className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center border border-[#E5E0D8]/80 bg-[#FAF8F5]/85 text-[#6E6A65] transition-colors hover:border-[#141414] hover:text-[#141414] disabled:opacity-50"
@@ -170,7 +180,7 @@ export function WishlistClient({ items }: { items: WishlistItem[] }) {
 
                 <button
                   type="button"
-                  onClick={(e) => addToBag(e, item)}
+                  onClick={(e) => void addToBag(e, item)}
                   disabled={isAdding}
                   className="absolute inset-x-0 bottom-0 translate-y-full border-t border-[#E5E0D8]/70 bg-[#FAF8F5]/80 px-4 py-2.5 text-[10px] font-medium uppercase tracking-[0.16em] text-[#141414] backdrop-blur-md transition-transform duration-300 hover:text-[#A68A64] group-hover:translate-y-0 group-focus-within:translate-y-0 disabled:opacity-70"
                 >
