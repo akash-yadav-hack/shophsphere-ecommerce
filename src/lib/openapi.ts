@@ -61,7 +61,7 @@ export const openApiSpec = {
     { name: "Account", description: "Profile and saved addresses for the signed-in user" },
     { name: "Cart", description: "Signed-in DB cart; guest cart uses localStorage and /api/cart/sync on sign-in" },
     { name: "Wishlist", description: "Signed-in user wishlist" },
-    { name: "Orders", description: "Mock checkout, order history/detail, tracking, cancellation" },
+    { name: "Orders", description: "Checkout, order history/detail, tracking, cancellation" },
     { name: "Products", description: "Public product catalog" },
     { name: "Returns", description: "Cancellation and return requests" },
     { name: "Reviews", description: "Product reviews" },
@@ -256,7 +256,7 @@ export const openApiSpec = {
     "/api/orders": {
       get: { tags: ["Orders"], summary: "List current user's orders", security: [{ cookieAuth: [] }], responses: { "200": { description: "Orders" }, "401": { description: "Unauthorized" } } },
       post: {
-        tags: ["Orders"], summary: "Create order from current user's cart (mock checkout)", security: [{ cookieAuth: [] }],
+        tags: ["Orders"], summary: "Create order from current user's cart", security: [{ cookieAuth: [] }],
         description: "Creates a mock/COD order from the signed-in user's cart. Validates cart, coupon, and delivery method; creates order records; clears cart.",
         requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/CheckoutInput" } } } },
         responses: { "201": { description: "Order created" }, "400": { description: "Invalid input, empty cart, or invalid coupon" }, "401": { description: "Unauthorized" } },

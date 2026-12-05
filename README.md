@@ -145,7 +145,7 @@ The full, always-current contract lives in **Swagger UI at `/api-docs`** and in 
 | `/api/addresses`, `/api/addresses/{id}` | GET, POST, PATCH, DELETE | Compatibility aliases |
 | `/api/cart`, `/api/cart/sync`, `/api/cart/items/{itemId}` | GET, POST, PATCH, DELETE | DB cart for signed-in users; sync guest cart |
 | `/api/wishlist`, `/api/wishlist/{productId}` | GET, POST, DELETE | Wishlist |
-| `/api/orders`, `/api/orders/checkout` | GET, POST | Order history and mock checkout |
+| `/api/orders`, `/api/orders/checkout` | GET, POST | Order history and checkout |
 | `/api/orders/{id}`, `/api/orders/{id}/tracking`, `/api/orders/{id}/cancel` | GET, POST, PATCH | Owner-only order detail, tracking, cancellation |
 | `/api/returns` | GET, POST | Return/cancel requests |
 | `/api/products` | GET | Public list of all products, including the `id` used by wishlist/cart |

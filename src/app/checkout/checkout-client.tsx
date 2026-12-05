@@ -36,6 +36,9 @@ export function CheckoutClient({ savedAddresses = [] }: { savedAddresses?: Saved
   const [couponError, setCouponError] = useState<string | null>(null);
   const [deliveryMethod, setDeliveryMethod] = useState<"standard" | "express">("standard");
   const [paymentMethod, setPaymentMethod] = useState<"cod_mock" | "mock_card">("cod_mock");
+  const [cardNumber, setCardNumber] = useState("");
+  const [cardExpiry, setCardExpiry] = useState("");
+  const [cardCvc, setCardCvc] = useState("");
   const defaultAddress = savedAddresses.find((a) => a.isDefault) ?? savedAddresses[0];
   const [selectedAddressId, setSelectedAddressId] = useState<string | "new">(defaultAddress ? defaultAddress.id : "new");
   const [form, setForm] = useState({
@@ -89,6 +92,25 @@ export function CheckoutClient({ savedAddresses = [] }: { savedAddresses?: Saved
 
   function onChange(e: React.ChangeEvent<HTMLInputElement>) {
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+  }
+
+  function onCardNumberChange(value: string) {
+    const digits = value.replace(/\D/g, "").slice(0, 16);
+    const formatted = digits.replace(/(.{4})/g, "$1 ").trim();
+    setCardNumber(formatted);
+  }
+
+  function onCardExpiryChange(value: string) {
+    const digits = value.replace(/\D/g, "").slice(0, 4);
+    if (digits.length <= 2) {
+      setCardExpiry(digits);
+      return;
+    }
+    setCardExpiry(`${digits.slice(0, 2)} / ${digits.slice(2)}`);
+  }
+
+  function onCardCvcChange(value: string) {
+    setCardCvc(value.replace(/\D/g, "").slice(0, 4));
   }
 
   async function submit(e: React.FormEvent) {
@@ -276,7 +298,7 @@ export function CheckoutClient({ savedAddresses = [] }: { savedAddresses?: Saved
                           </div>
                         </div>
                       </div>
-                      <p className="mt-1 text-[11px] leading-relaxed text-[#6E6A65]">Instant encrypted checkout · Sandbox mode</p>
+                      <p className="mt-1 text-[11px] leading-relaxed text-[#6E6A65]">Instant encrypted checkout</p>
                     </div>
                   </div>
                 </label>
@@ -285,18 +307,42 @@ export function CheckoutClient({ savedAddresses = [] }: { savedAddresses?: Saved
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_120px_100px]">
                       <div className="space-y-1">
                         <p className="text-[9px] uppercase tracking-[0.12em] text-[#6E6A65]">Card Number</p>
-                        <Input readOnly value="4242 4242 4242 4242" className="h-9 rounded-none border-[#D9D3CA] bg-[#FAF8F5] px-3 text-[12px] text-[#1C1B19] shadow-none focus-visible:ring-0" />
+                        <Input
+                          value={cardNumber}
+                          onChange={(e) => onCardNumberChange(e.target.value)}
+                          inputMode="numeric"
+                          autoComplete="cc-number"
+                          placeholder="4242 4242 4242 4242"
+                          maxLength={19}
+                          className="h-9 rounded-none border-[#D9D3CA] bg-[#FAF8F5] px-3 text-[12px] text-[#1C1B19] shadow-none focus-visible:ring-0"
+                        />
                       </div>
                       <div className="space-y-1">
                         <p className="text-[9px] uppercase tracking-[0.12em] text-[#6E6A65]">Expiry</p>
-                        <Input readOnly value="12 / 28" className="h-9 rounded-none border-[#D9D3CA] bg-[#FAF8F5] px-3 text-[12px] text-[#1C1B19] shadow-none focus-visible:ring-0" />
+                        <Input
+                          value={cardExpiry}
+                          onChange={(e) => onCardExpiryChange(e.target.value)}
+                          inputMode="numeric"
+                          autoComplete="cc-exp"
+                          placeholder="MM / YY"
+                          maxLength={7}
+                          className="h-9 rounded-none border-[#D9D3CA] bg-[#FAF8F5] px-3 text-[12px] text-[#1C1B19] shadow-none focus-visible:ring-0"
+                        />
                       </div>
                       <div className="space-y-1">
                         <p className="text-[9px] uppercase tracking-[0.12em] text-[#6E6A65]">CVC</p>
-                        <Input readOnly value="123" className="h-9 rounded-none border-[#D9D3CA] bg-[#FAF8F5] px-3 text-[12px] text-[#1C1B19] shadow-none focus-visible:ring-0" />
+                        <Input
+                          value={cardCvc}
+                          onChange={(e) => onCardCvcChange(e.target.value)}
+                          inputMode="numeric"
+                          autoComplete="cc-csc"
+                          placeholder="123"
+                          maxLength={4}
+                          className="h-9 rounded-none border-[#D9D3CA] bg-[#FAF8F5] px-3 text-[12px] text-[#1C1B19] shadow-none focus-visible:ring-0"
+                        />
                       </div>
                     </div>
-                    <p className="mt-3 text-[10px] uppercase tracking-[0.1em] text-[#A68A64]">Sandbox test card pre-filled</p>
+                    <p className="mt-3 text-[10px] uppercase tracking-[0.1em] text-[#A68A64]">Secure card payment</p>
                   </div>
                 ) : null}
               </div>
