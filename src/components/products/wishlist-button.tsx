@@ -61,7 +61,7 @@ export function WishlistButton({ productId }: { productId: string }) {
   const isActive = Boolean(session?.user) && active;
 
   return (
-    <Button variant={isActive ? "default" : "outline"} onClick={toggle} disabled={loading} className={isActive ? "bg-[#141414] text-white" : "border-[#E5E0D8] text-[#141414] hover:border-[#141414]"}>
+    <Button variant={isActive ? "default" : "outline"} onClick={toggle} disabled={loading} className={`h-11 w-full sm:w-auto ${isActive ? "bg-[#141414] text-white" : "border-[#E5E0D8] text-[#141414] hover:border-[#141414]"}`}>
       <Heart className={`mr-2 h-4 w-4 ${isActive ? "fill-current" : ""}`} />
       {isActive ? "Wishlisted" : "Add to Wishlist"}
     </Button>

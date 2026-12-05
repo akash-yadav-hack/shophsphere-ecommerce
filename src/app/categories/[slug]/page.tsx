@@ -27,7 +27,7 @@ async function CategoryContent({ params }: Props) {
       </div>
 
       {categoryProducts.length ? (
-        <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-4">
           {categoryProducts.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
@@ -45,7 +45,7 @@ function CategorySkeleton() {
       <Skeleton className="mb-2 h-3 w-20 bg-[#E5E0D8]" />
       <Skeleton className="mb-4 h-12 w-56 bg-[#E5E0D8]" />
       <Skeleton className="mb-10 h-4 w-72 bg-[#E5E0D8]" />
-      <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <Skeleton key={i} className="aspect-[3/4] w-full bg-[#E5E0D8]" />
         ))}

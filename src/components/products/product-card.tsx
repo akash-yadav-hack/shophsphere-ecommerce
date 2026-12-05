@@ -119,28 +119,28 @@ export function ProductCard({ product, dark = false }: { product: ProductCardDat
 
           <div
             className={cn(
-              "absolute inset-x-0 bottom-0 translate-y-full border-t px-3.5 py-2.5 backdrop-blur-md transition-transform duration-300 group-hover:translate-y-0 group-focus-within:translate-y-0",
-              dark ? "border-white/15 bg-[#141414]/75 text-[#F8F6F2]" : "border-[#E5E0D8]/70 bg-[#FAF8F5]/80 text-[#141414]",
+              "absolute inset-x-0 bottom-0 border-t px-3 py-2.5 backdrop-blur-md transition-all duration-300 md:translate-y-full md:group-hover:translate-y-0 md:group-focus-within:translate-y-0",
+              dark ? "border-white/15 bg-[#141414]/75 text-[#F8F6F2]" : "border-[#E5E0D8]/80 bg-[#FAF8F5]/92 text-[#141414]",
               adding && "opacity-70",
             )}
           >
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <button
                 type="button"
                 onClick={(e) => quickAdd(e)}
                 disabled={adding}
-                className="text-[10px] font-medium uppercase tracking-[0.14em] transition-colors hover:text-[#A68A64]"
+                className="inline-flex min-h-8 items-center justify-start text-[10px] font-medium uppercase tracking-[0.14em] transition-colors hover:text-[#A68A64]"
               >
                 {adding ? "Adding..." : "Quick Add"}
               </button>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 {quickSizes.map((size) => (
                   <button
                     key={size}
                     type="button"
                     disabled={adding}
                     onClick={(e) => quickAdd(e, size)}
-                    className="px-1 py-0.5 text-[10px] uppercase tracking-[0.1em] opacity-80 transition-all hover:opacity-100 hover:underline hover:decoration-[#A68A64] hover:underline-offset-4"
+                    className="inline-flex min-h-8 min-w-7 items-center justify-center px-1.5 py-1 text-[10px] uppercase tracking-[0.1em] opacity-85 transition-all hover:opacity-100 hover:underline hover:decoration-[#A68A64] hover:underline-offset-4"
                   >
                     {size}
                   </button>

@@ -289,6 +289,8 @@ export function SiteHeader() {
                 ))}
                 <SheetClose asChild><Link href="/wishlist" className="border-b border-[#E5E0D8] py-4 font-heading text-2xl text-[#141414]">Wishlist</Link></SheetClose>
                 <SheetClose asChild><Link href="/cart" className="border-b border-[#E5E0D8] py-4 font-heading text-2xl text-[#141414]">Cart</Link></SheetClose>
+                <SheetClose asChild><Link href={session?.user ? "/account" : "/sign-in"} className="border-b border-[#E5E0D8] py-4 font-heading text-2xl text-[#141414]">{session?.user ? "Account" : "Sign in"}</Link></SheetClose>
+                {session?.user ? <SheetClose asChild><Link href="/orders" className="border-b border-[#E5E0D8] py-4 font-heading text-2xl text-[#141414]">My orders</Link></SheetClose> : null}
               </nav>
               <div className="mt-8">
                 <Suspense fallback={null}>
@@ -306,29 +308,27 @@ export function SiteHeader() {
           </Suspense>
         </div>
 
-        <div className="flex items-center justify-end gap-5 sm:gap-6">
-          <button type="button" onClick={() => setSearchOpen((v) => !v)} aria-label="Search" className="text-stone-700 transition-colors hover:text-stone-950">
+        <div className="flex items-center justify-end gap-4 sm:gap-6">
+          <button type="button" onClick={() => setSearchOpen((v) => !v)} aria-label="Search" className="inline-flex h-9 w-9 items-center justify-center text-stone-700 transition-colors hover:text-stone-950">
             <Search className="h-[18px] w-[18px]" strokeWidth={1.5} />
           </button>
 
-          <Link href="/wishlist" aria-label="Wishlist" className="relative text-stone-700 transition-colors hover:text-stone-950">
+          <Link href="/wishlist" aria-label="Wishlist" className="relative inline-flex h-9 w-9 items-center justify-center text-stone-700 transition-colors hover:text-stone-950">
             <Heart className="h-[18px] w-[18px]" strokeWidth={1.5} />
             {displayWishlistCount > 0 ? (
-              <span className="absolute -right-2 -top-1.5 flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-[#A68A64] px-1 text-[10px] font-medium tabular-nums text-[#FAF8F5] ring-2 ring-[#FAF8F5]">
+              <span className="absolute right-0 top-0 flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-[#A68A64] px-1 text-[10px] font-medium tabular-nums text-[#FAF8F5] ring-2 ring-[#FAF8F5]">
                 {displayWishlistCount}
               </span>
             ) : null}
           </Link>
 
-          <Link href="/cart" aria-label="Shopping Bag" className="relative flex items-center gap-1.5 text-stone-800 transition-transform hover:text-stone-950 active:scale-95">
-            <div className="relative">
-              <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.5} />
-              {bagCount > 0 ? (
-                <span className="absolute -right-2 -top-1.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-stone-900 px-1 text-[10px] font-semibold tabular-nums text-[#FAF8F5] ring-2 ring-[#FAF8F5]">
-                  {bagCount}
-                </span>
-              ) : null}
-            </div>
+          <Link href="/cart" aria-label="Shopping Bag" className="relative inline-flex h-9 w-9 items-center justify-center text-stone-800 transition-transform hover:text-stone-950 active:scale-95">
+            <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.5} />
+            {bagCount > 0 ? (
+              <span className="absolute right-0 top-0 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-stone-900 px-1 text-[10px] font-semibold tabular-nums text-[#FAF8F5] ring-2 ring-[#FAF8F5]">
+                {bagCount}
+              </span>
+            ) : null}
           </Link>
 
           <div className="hidden h-4 w-[1px] bg-stone-300 sm:block" />

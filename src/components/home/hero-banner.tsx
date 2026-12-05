@@ -141,7 +141,7 @@ export function HeroBanner() {
                     aria-label={`${index + 1} of ${heroBannerSlides.length}: ${slide.eyebrow}`}
                     aria-hidden={!active}
                   >
-                    <div className="relative min-h-[440px] overflow-hidden sm:min-h-[460px] lg:min-h-[480px]">
+                    <div className="relative min-h-[62svh] overflow-hidden sm:min-h-[460px] lg:min-h-[480px]">
                       <div
                         className={cn(
                           "absolute inset-0",
@@ -164,22 +164,22 @@ export function HeroBanner() {
                       <div className={cn("absolute inset-0", slide.overlayClassName)} />
                       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(20,20,20,0.05)_0%,rgba(20,20,20,0.00)_30%,rgba(20,20,20,0.12)_100%)]" />
 
-                      <div className="relative z-10 flex min-h-[440px] items-end sm:min-h-[460px] sm:items-center lg:min-h-[480px]">
-                        <div className="flex w-full max-w-3xl flex-col items-start justify-center gap-5 px-6 pb-24 pt-12 sm:px-10 sm:pb-24 sm:pt-14 lg:px-16 lg:pb-20">
-                          <p className="text-[11px] uppercase tracking-[0.24em] text-[#F8F6F2]/75">
+                      <div className="relative z-10 flex min-h-[62svh] items-end sm:min-h-[460px] sm:items-center lg:min-h-[480px]">
+                        <div className="flex w-full max-w-3xl flex-col items-start justify-center gap-4 px-5 pb-20 pt-10 sm:gap-5 sm:px-10 sm:pb-24 sm:pt-14 lg:px-16 lg:pb-20">
+                          <p className="text-[10px] uppercase tracking-[0.22em] text-[#F8F6F2]/75 sm:text-[11px] sm:tracking-[0.24em]">
                             {slide.eyebrow}
                           </p>
-                          <h2 className="max-w-[11ch] font-heading text-4xl font-medium leading-[0.95] tracking-tight text-[#F8F6F2] sm:max-w-[12ch] sm:text-5xl lg:text-[4.5rem]">
+                          <h2 className="max-w-[10ch] font-heading text-[2.2rem] font-medium leading-[0.95] tracking-tight text-[#F8F6F2] sm:max-w-[12ch] sm:text-5xl lg:text-[4.5rem]">
                             {slide.title}
                           </h2>
-                          <p className="m-0 max-w-[460px] text-sm leading-[1.6] text-[#F8F6F2]/85 sm:text-base lg:text-lg">
+                          <p className="m-0 max-w-[34ch] text-[13px] leading-[1.65] text-[#F8F6F2]/85 sm:max-w-[460px] sm:text-base lg:text-lg">
                             {slide.description}
                           </p>
-                          <div className="relative mt-1 flex flex-wrap items-center gap-[14px]">
+                          <div className="relative mt-1 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-[14px]">
                             <Button
                               asChild
                               size="lg"
-                              className="h-12 min-w-[160px] border border-[#F8F6F2] bg-[#F8F6F2] px-8 text-[11px] uppercase tracking-[0.12em] text-[#141414] hover:bg-transparent hover:text-[#F8F6F2]"
+                              className="h-11 w-full min-w-[160px] border border-[#F8F6F2] bg-[#F8F6F2] px-8 text-[11px] uppercase tracking-[0.12em] text-[#141414] hover:bg-transparent hover:text-[#F8F6F2] sm:h-12 sm:w-auto"
                             >
                               <Link href={slide.primaryCta.href} tabIndex={active ? 0 : -1}>
                                 Shop Now
@@ -189,7 +189,7 @@ export function HeroBanner() {
                               asChild
                               size="lg"
                               variant="outline"
-                              className="h-12 min-w-[160px] border-[#F8F6F2]/55 bg-transparent px-8 text-[11px] uppercase tracking-[0.12em] text-[#F8F6F2] hover:bg-[#F8F6F2]/10 hover:text-[#F8F6F2]"
+                              className="h-11 w-full min-w-[160px] border-[#F8F6F2]/55 bg-transparent px-8 text-[11px] uppercase tracking-[0.12em] text-[#F8F6F2] hover:bg-[#F8F6F2]/10 hover:text-[#F8F6F2] sm:h-12 sm:w-auto"
                             >
                               <Link href={slide.secondaryCta.href} tabIndex={active ? 0 : -1}>
                                 Explore More
@@ -228,12 +228,12 @@ export function HeroBanner() {
             </Button>
           </div>
 
-          <div className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-between gap-4 px-5 pb-5 sm:px-8 sm:pb-6">
+          <div className="absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 px-4 pb-4 sm:px-8 sm:pb-6">
             <div className="flex items-center gap-3" aria-label="Slide counter">
-              <span className="font-heading text-2xl text-[#F8F6F2]">
+              <span className="font-heading text-xl text-[#F8F6F2] sm:text-2xl">
                 {String(activeIndex + 1).padStart(2, "0")} / {String(heroBannerSlides.length).padStart(2, "0")}
               </span>
-              <div className="hidden h-px w-24 bg-[#F8F6F2]/25 sm:block">
+              <div className="h-px w-16 bg-[#F8F6F2]/25 sm:w-24">
                 <div className="h-px bg-[#A68A64] transition-all duration-500" style={{ width: `${((activeIndex + 1) / heroBannerSlides.length) * 100}%` }} />
               </div>
             </div>

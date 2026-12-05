@@ -29,8 +29,8 @@ async function ProductsGrid({ searchParams }: Props) {
     <div
       className={
         isTwoCol
-          ? "grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2"
-          : "grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-4"
+          ? "grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-7 sm:gap-y-10"
+          : "grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-7 sm:gap-y-10 lg:grid-cols-4"
       }
     >
       {products.map((product) => (
@@ -42,7 +42,7 @@ async function ProductsGrid({ searchParams }: Props) {
 
 function ProductsSkeleton() {
   return (
-    <div className="grid grid-cols-1 gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-7 sm:gap-y-12 lg:grid-cols-4">
       {Array.from({ length: 8 }).map((_, i) => (
         <div key={i} className="space-y-4">
           <Skeleton className="aspect-[3/4] w-full bg-[#E5E0D8]/60" />

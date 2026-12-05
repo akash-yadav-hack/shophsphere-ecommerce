@@ -117,11 +117,13 @@ export function ProductPurchase({
         </div>
       ) : null}
 
-      <div className="flex gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row">
         <Button onClick={handleAddToCart} disabled={outOfStock} className="h-11 flex-1 bg-[#141414] text-[11px] uppercase tracking-[0.16em] text-white hover:bg-[#141414]/90">
           {outOfStock ? "Out of stock" : "Add to Bag"}
         </Button>
-        <WishlistButton productId={product.id} />
+        <div className="sm:w-auto">
+          <WishlistButton productId={product.id} />
+        </div>
       </div>
 
       <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-[#6E6A65]">
