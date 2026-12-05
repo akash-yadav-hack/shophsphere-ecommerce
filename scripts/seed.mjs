@@ -1,8 +1,9 @@
 import postgres from "postgres";
 import fs from "fs";
 
-const env = fs.readFileSync(".env.local", "utf8");
-const dbUrl = env.match(/^DATABASE_URL="?([^"\n]+)"?/m)?.[1];
+const fileEnv = fs.existsSync(".env.local") ? fs.readFileSync(".env.local", "utf8") : "";
+const fileDbUrl = fileEnv.match(/^DATABASE_URL="?([^"\n]+)"?/m)?.[1];
+const dbUrl = process.env.DATABASE_URL ?? fileDbUrl;
 if (!dbUrl) throw new Error("DATABASE_URL missing");
 const sql = postgres(dbUrl, { prepare: false });
 

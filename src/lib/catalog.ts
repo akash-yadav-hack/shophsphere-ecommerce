@@ -37,8 +37,8 @@ async function getProducts(
   limit: number,
   options?: { random?: boolean },
 ) {
+  await connection();
   try {
-    await connection();
     return await db
       .select(cardSelection)
       .from(products)
@@ -69,8 +69,8 @@ export async function getOfferProducts(limit = 4) {
 }
 
 export async function getAllProducts() {
+  await connection();
   try {
-    await connection();
       return await db
         .select(cardSelection)
         .from(products)
@@ -87,8 +87,8 @@ export async function getAllProducts() {
 }
 
 export async function getCategories() {
+  await connection();
   try {
-    await connection();
       return await db
         .select({
           id: categories.id,
@@ -106,8 +106,8 @@ export async function getCategories() {
 }
 
 export async function getCategoryBySlug(slug: string) {
+  await connection();
   try {
-    await connection();
     const [category] = await db
       .select({
         id: categories.id,
@@ -127,8 +127,8 @@ export async function getCategoryBySlug(slug: string) {
 }
 
 export async function getProductsByCategorySlug(slug: string) {
+  await connection();
   try {
-    await connection();
       return await db
         .select(cardSelection)
         .from(products)
@@ -154,8 +154,8 @@ export type ProductFilters = {
 };
 
 export async function getFilteredProducts(filters: ProductFilters) {
+  await connection();
   try {
-    await connection();
       const conditions: SQL[] = [];
     
       if (filters.search) {
@@ -192,8 +192,8 @@ export async function getFilteredProducts(filters: ProductFilters) {
 }
 
 export async function getProductBySlug(slug: string) {
+  await connection();
   try {
-    await connection();
     const [product] = await db
       .select({
         id: products.id,
